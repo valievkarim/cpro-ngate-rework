@@ -1,0 +1,153 @@
+{
+  "Version": "1",
+  "ServerConfig": {
+    "Cluster": {
+      "tnt_address": "127.0.0.1",
+      "tnt_port": 3313,
+      "healthcheck_address": null,
+      "tnt_replicator_password": "replpass123",
+      "otherNodes": [],
+      "externalIP": [],
+      "selfNodeID": 1,
+      "selfCodename": "gw1",
+      "selfNodeUniqueID": "gw1-uid",
+      "Nodes": [
+        {
+          "ID": 1,
+          "uniqueID": "gw1-uid",
+          "codename": "gw1",
+          "ip_range": [
+            {
+              "range_ID": 1,
+              "range_unique_ID": "r1",
+              "site": "192.168.2.28",
+              "site_port": 8443,
+              "res_name": "tunnel1",
+              "startIP": 168430082,
+              "startIPStr": "10.10.10.2",
+              "endIP": 168430334,
+              "endIPStr": "10.10.10.254",
+              "node_ID": 1
+            }
+          ]
+        }
+      ],
+      "health_check_ref_time": 0,
+      "VPNBalancing": {
+        "vpnBalancingType": 0
+      },
+      "IPSecGateways": []
+    },
+    "Site": [
+      {
+        "type": 0,
+        "name": "vpn",
+        "listenPort": 8443,
+        "listenIfaces": null,
+        "usePortalLocalCRLOnly": false,
+        "authType": 0,
+        "ServerCredentials": {
+          "Credentials": [
+            {
+              "Ciphers": "HIGH:!aNULL:!MD5",
+              "privateKeyType": 0
+            }
+          ],
+          "allowedTLSVersions": [
+            2
+          ]
+        },
+        "preferServerCiphers": true,
+        "checkCertInCRL": false,
+        "clientCertVerifyDepth": 1,
+        "enablePROXYProtocol": false,
+        "LDAPServerName": null,
+        "isSingleWebResource": false,
+        "enableLargeBuffers": false,
+        "allowUnsafeURLs": false,
+        "allowAnonVPN": true,
+        "allowAllHTTPMethods": false,
+        "disableExtraSecurityHeaders": false,
+        "serverName": "192.168.2.28",
+        "redirectHTTP2HTTPS": false,
+        "clientMaxBodySize": 1048576,
+        "BrowserResources": [],
+        "BrowserACLSets": [],
+        "useRadius": false,
+        "useHTTP2": false,
+        "keepaliveRequests": 100,
+        "clientHeaderTimeout": 60,
+        "keepaliveTime": 75,
+        "DynamicTunnel": {
+          "resourceType": 2,
+          "suffix": "tunnel1",
+          "serverLocalPort": 8081,
+          "serverLocalIP": "127.0.0.1",
+          "onTunnelUp": {
+            "OpenWebPageURL": "",
+            "StartCommand": {
+              "Windows": "",
+              "Linux": "",
+              "MacOS": ""
+            }
+          },
+          "MTU": 1400,
+          "interface": "tun0",
+          "domainName": "",
+          "netmask": "255.255.255.0",
+          "gatewayAddress": "10.10.10.1",
+          "searchDomains": [],
+          "clientAddress": {
+            "startIPStr": "10.10.10.2",
+            "endIPStr": "10.10.10.254"
+          },
+          "DNSs": [
+            "8.8.8.8"
+          ],
+          "InterfaceMetricWindows": 0,
+          "RouteMetricWindows": 0,
+          "RouteMetricLinux": 0,
+          "InterfaceMetricLinux": 0
+        },
+        "DynamicTunnelACLSets": [],
+        "allowPasswordChange": false,
+        "passwordChangeWarningDays": 0,
+        "passwordChangeRequiredDays": 0,
+        "sessionsPerUserLimit": 1,
+        "checkCertificateInLDAP": false
+      }
+    ],
+    "WorkerProcesses": 1,
+    "accessLogFormat": 1,
+    "enableDebugLog": 1,
+    "LUADisableCashe": 0,
+    "backendAddr": "127.0.0.1",
+    "backendPort": 8080,
+    "directoryServiceProcessingThreads": 2,
+    "BackendLogMaxLevel": 7,
+    "vpnProcessingThreads": 2,
+    "vpnTunnelThreads": 2,
+    "cookieSeed": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "cookiePubKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "sessionSeed": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "sessionPubKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "sessionParkTimeMinutes": 5,
+    "sessionAbortTimeMinutes": 5,
+    "sessionAbsoluteTimeout": 480,
+    "sessionExtraAuthTimeMinutes": 10,
+    "sessionConnectionTimeMinutes": 60,
+    "sessionStorageSize": 256,
+    "templateRoot": "/opt/ngate/ng-template/",
+    "forwardSyslogLogs": false,
+    "SyslogServer": "127.0.0.1",
+    "DNSServer": null,
+    "DNSSearchDomain": null,
+    "NTPServer": null,
+    "enableSocketSharding": false,
+    "useSyslogForTarantool": false,
+    "logNonblock": false,
+    "CdpCheckPeriod": 0,
+    "CDPs": [],
+    "secure_headers_pass": ""
+  }
+}

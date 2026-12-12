@@ -191,3 +191,46 @@ only — same no-fallbacks rule as the server.
   limitation); routes cover the pushed subnets unless `--no-routes`.
 - Auth matrix (`lab/docker/run_matrix.sh`, 11 scenarios incl. OTP,
   extra-auth, locked, anon, CERT_OOU, change-password): still all PASS.
+
+## 5.3 Official gateway E2E (t27, 2026-12-13) — first real traffic via stock server
+
+Server: `installer-gate-1.0-R2-1-20221010-arm64.iso` unpacked to a rootfs,
+Docker image `ngate-root:1.0-R2-1`, run with `--network host` on t27 as
+`gwspy`. Official `nginx` (front `8443`) + official `ng-ip-ws-proxy`
+(`127.0.0.1:8081`, owns host `tun0` as `10.10.10.1`) + Python backend on host
+`127.0.0.1:8080` speaking the real session API (`ng_create_session`,
+`ng_create_anonymous_session`, `ng_list_cln_tunnels[_external]`,
+`ng_refresh_tunnel_session`, `ng_park_session`, `ng_abort_session`).
+
+- Anon login through the official nginx+Lua frontend works unmodified
+  (`POST /ng_login_and_cln_tunnels` → 200 + tunnel JSON with
+  `wss://192.168.2.28:8443/tunnel1/`), because the login path never calls
+  `check_cookie` — it forwards the backend cookie straight to `Set-Cookie`.
+- WS data path (`location /tunnel1/` → `access_by_lua_file res_access.lua`)
+  was 302 → `/ng_logout`: `ngate_nginx.check_cookie` fails, CSP
+  `init_cookie_key` → `Can't import cookie key: 80090005`, every
+  `CryptImportKey` PLAINTEXTKEYBLOB attempt → `0x8009000a`, Tarantool
+  `check_access` unreachable without the cookie HMAC. Lab-only shim
+  (`lab/docker/gw-lua/res_access.lua`, mounted over the stock file):
+  validates the raw `nginxauth` cookie against the Python backend's
+  `/ng_list_cln_tunnels` and grants access. **Not for production.**
+  The CSP/TNT-backed originals are untouched in the image.
+- ip-ws-proxy session log (host journal, `/dev/log` mounted into the
+  container) confirms per-session
+  `register_client_session ... with 10.10.10.x address` and final
+  `rp/wp` counters.
+- Result (`lab/docker/gw-e2e.sh` + `gw-e2e-inner.sh`, PoC client in Docker
+  as a second machine): login 200 (GOST sid), WS 101, client `tun0`
+  `10.10.10.26/24`, system `ping 192.168.100.1` → **2/2 ttl=64**,
+  proxy stats `rp2/rb168/wp2/wb168`, backend `park` on teardown — real
+  packets both ways through the stock data plane. Re-run prints `E2E_PASS`.
+- Two lab networking facts (scripted in `lab/docker/gw-server-net.sh`,
+  idempotent, re-run if the proxy recreates `tun0`): host needs
+  `ip route add 10.10.10.0/24 dev tun0` (else replies escape via the LAN
+  default route) and an in-subnet answered endpoint
+  `ip addr add 192.168.100.1/24 dev tun0` (the proxy only bridges packets
+  inside the client's pushed Subnets; the PoC server faked this address
+  in-process, the stock proxy does not).
+- Repro: on t27, backend up (`gw-stack.sh` pattern), `gw-lab-run.sh`,
+  `gw-server-net.sh`, then `gw-e2e.sh`. Debug: `gw-ws-probe.py` (expect
+  101), `journalctl -t ng-ip-ws-proxy`, `tcpdump -i tun0`.
