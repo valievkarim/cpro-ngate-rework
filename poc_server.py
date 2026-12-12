@@ -24,7 +24,7 @@ server refuses to start without gostcrypto installed.
 
   python3 poc_server.py --host 0.0.0.0 --port 8443 --cert server.crt --key server.key
 """
-import argparse, asyncio, base64, hashlib, json, os, socket, ssl, struct, sys
+import argparse, asyncio, base64, json, os, socket, ssl, struct, sys
 
 try:
     import gostcrypto.gosthash as _gh

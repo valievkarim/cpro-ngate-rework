@@ -11,6 +11,10 @@ Covers every auth method the real gateway offers
   anon           anonymous (server --allow-anon)
 plus refresh, logout, WS data-plane ping, all with real GOST SessionId.
 
+  --tun opens a REAL TUN interface (Linux /dev/net/tun, macOS utun),
+  configures the address/routes from the gateway JSON and pumps live kernel
+  packets through the WebSocket (needs root; macOS path prepared, untested).
+
 SessionId = base64(Streebog-256(auth_cookie)) via gostcrypto.
 No SHA256 fallback: missing gostcrypto is a hard error.
 
@@ -56,24 +60,128 @@ class RawWS:
             f"Cookie: nginxauth={cookie}\r\n\r\n".encode())
         if b"101" not in self.ss.recv(4096):
             raise RuntimeError("WS handshake failed")
-    def send_binary(self, data: bytes):
+    def send_frame(self, opcode: int, data: bytes):
         mask = os.urandom(4)
         n = len(data)
-        hdr = struct.pack("!BB", 0x82, 0x80 | n) if n < 126 else struct.pack("!BBH", 0x82, 0x80 | 126, n)
+        if n < 126:
+            hdr = struct.pack("!BB", 0x80 | opcode, 0x80 | n)
+        elif n < 65536:
+            hdr = struct.pack("!BBH", 0x80 | opcode, 0x80 | 126, n)
+        else:
+            hdr = struct.pack("!BBQ", 0x80 | opcode, 0x80 | 127, n)
         self.ss.sendall(hdr + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(data)))
+    def send_binary(self, data: bytes):
+        self.send_frame(0x2, data)
     def recv_frame(self, timeout=10):
         self.ss.settimeout(timeout)
-        h = self.ss.recv(2)
+        h = self._read(2)
         b1, b2 = h[0], h[1]
         op, ln = b1 & 0x0F, b2 & 0x7F
         if ln == 126:
             ln = struct.unpack("!H", self._read(2))[0]
+        elif ln == 127:
+            ln = struct.unpack("!Q", self._read(8))[0]
         return op, self._read(ln) if ln else b""
     def _read(self, n):
         b = b""
         while len(b) < n:
             b += self.ss.recv(n - len(b))
         return b
+
+
+# ---------------- real TUN mode (needs root) ----------------
+
+def prefix_of_netmask(nm: str) -> int:
+    import ipaddress
+    return ipaddress.IPv4Network(f"0.0.0.0/{nm}").prefixlen
+
+def sh(*args):
+    import subprocess
+    r = subprocess.run(list(args), capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"{' '.join(args)} failed: {r.stderr.strip() or r.stdout.strip()}")
+    return r.stdout.strip()
+
+def open_tun_linux(name="tun%d"):
+    import fcntl
+    TUNSETIFF = 0x400454ca
+    IFF_TUN, IFF_NO_PI = 0x0001, 0x1000
+    fd = os.open("/dev/net/tun", os.O_RDWR)
+    ifr = struct.pack("16sH22s", name.encode()[:15], IFF_TUN | IFF_NO_PI, b"\x00" * 22)
+    res = fcntl.ioctl(fd, TUNSETIFF, ifr)
+    ifname = res[:16].split(b"\x00", 1)[0].decode()
+    return fd, ifname, False  # (fd, ifname, macos_af_header)
+
+def open_tun_macos():
+    # UNTESTED (needs sudo on a Mac; prepared for the user to run).
+    import fcntl
+    PF_SYSTEM, SYSPROTO_CONTROL, AF_SYSTEM = 32, 2, 32
+    CTLIOCGINFO = 0xC0644E03
+    UTUN_OPT_IFNAME = 2
+    s = socket.socket(PF_SYSTEM, socket.SOCK_DGRAM, SYSPROTO_CONTROL)
+    ctl = struct.pack("I96s", 0, b"com.apple.net.utun_control")
+    ctl = fcntl.ioctl(s.fileno(), CTLIOCGINFO, ctl)
+    ctl_id = struct.unpack("I", ctl[:4])[0]
+    sc = struct.pack("BBHIII5I", 32, AF_SYSTEM, 2, ctl_id, 0, 0, 0, 0, 0, 0)
+    s.connect(sc)
+    raw = s.getsockopt(SYSPROTO_CONTROL, UTUN_OPT_IFNAME, 32)
+    ifname = raw.split(b"\x00", 1)[0].decode()
+    return s.fileno(), ifname, True
+
+def teardown_routes_linux(ifname, tun):
+    for sub in tun.get("Subnets", []):
+        sp = prefix_of_netmask(sub["Netmask"])
+        try:
+            sh("ip", "route", "del", f"{sub['Network']}/{sp}", "dev", ifname)
+        except RuntimeError:
+            pass
+
+def setup_routes_macos(ifname, tun):
+    prefix = prefix_of_netmask(tun["Netmask"])
+    sh("ifconfig", ifname, "inet",
+       f"{tun['ClientAddress']}/{prefix}", tun["GatewayAddress"], "mtu",
+       str(tun.get("MTU") or 1400), "up")
+    for sub in tun.get("Subnets", []):
+        sp = prefix_of_netmask(sub["Netmask"])
+        sh("route", "add", "-net", f"{sub['Network']}/{sp}",
+           "-interface", ifname)
+
+def tun_pump(fd, af_header, ws, stats=None):
+    """Forward live packets between the TUN fd and the WebSocket."""
+    import select
+    if stats is None:
+        stats = {"up": 0, "down": 0}
+    up = down = 0
+    ws.ss.settimeout(5)
+    print(f"[tun] forwarding live packets (AF-header={af_header}) — Ctrl-C to stop", flush=True)
+    while True:
+        r, _, _ = select.select([fd, ws.ss], [], [], 5)
+        if fd in r:
+            pkt = os.read(fd, 65535)
+            if af_header:
+                if len(pkt) < 4:
+                    continue
+                pkt = pkt[4:]
+            if pkt:
+                ws.send_binary(pkt)
+                up += 1
+        if ws.ss in r or ws.ss.pending():
+            try:
+                op, pl = ws.recv_frame(timeout=5)
+            except socket.timeout:
+                continue
+            if op == 0x2 and pl:
+                if af_header:
+                    pl = struct.pack(">I", socket.AF_INET) + pl
+                os.write(fd, pl)
+                down += 1
+            elif op == 0x9:
+                ws.send_frame(0xA, pl)
+            elif op == 0x8:
+                ws.send_frame(0x8, b"")
+                break
+    stats["up"], stats["down"] = up, down
+    return up, down
 
 def main():
     ap = argparse.ArgumentParser()
@@ -92,6 +200,12 @@ def main():
     ap.add_argument("--logout", action="store_true")
     ap.add_argument("--expect-fail", action="store_true",
                     help="a 401 from the server counts as PASS (negative tests)")
+    ap.add_argument("--tun", action="store_true",
+                    help="bring up a REAL TUN interface and pump live packets (needs root)")
+    ap.add_argument("--tun-name", default=None,
+                    help="interface name pattern (Linux, e.g. tun9); default kernel pick")
+    ap.add_argument("--no-routes", action="store_true",
+                    help="with --tun: skip installing subnet routes")
     a = ap.parse_args()
 
     import urllib.request, urllib.parse, http.cookiejar
@@ -161,7 +275,56 @@ def main():
     print(f"[cfg] {tun['ClientAddress']}/{tun['Netmask']} gw={tun['GatewayAddress']} "
           f"uri={tun['RemoteURI']}", flush=True)
 
-    if a.ping_test:
+    if a.tun:
+        if os.geteuid() != 0:
+            print("FATAL: --tun needs root (TUN device + routes). Re-run with sudo.", flush=True)
+            sys.exit(2)
+        uri = tun["RemoteURI"]
+        assert uri.startswith("wss://")
+        hostport, _, path = uri[6:].partition("/")
+        host, _, port = hostport.partition(":")
+        ws = RawWS(host, int(port or "443"), "/" + path, ck, ctx)
+        print("[ws] established (101)", flush=True)
+        ismac = sys.platform == "darwin"
+        fd, ifname, afhdr = open_tun_macos() if ismac else open_tun_linux(a.tun_name or "tun%d")
+        try:
+            if ismac:
+                setup_routes_macos(ifname, tun)
+            else:
+                sh("ip", "link", "set", ifname, "up",
+                   "mtu", str(tun.get("MTU") or 1400))
+                sh("ip", "addr", "add",
+                   f"{tun['ClientAddress']}/{prefix_of_netmask(tun['Netmask'])}",
+                   "dev", ifname)
+                if not a.no_routes:
+                    for sub in tun.get("Subnets", []):
+                        sp = prefix_of_netmask(sub["Netmask"])
+                        sh("ip", "route", "add", f"{sub['Network']}/{sp}", "dev", ifname)
+            print(f"[tun] up {ifname} {tun['ClientAddress']}/{prefix_of_netmask(tun['Netmask'])} "
+                  f"mtu={tun.get('MTU') or 1400}", flush=True)
+            if not a.no_routes:
+                for sub in tun.get("Subnets", []):
+                    print(f"[tun] route {sub['Network']}/{prefix_of_netmask(sub['Netmask'])} dev {ifname}", flush=True)
+            stats = {"up": 0, "down": 0}
+            try:
+                up, down = tun_pump(fd, afhdr, ws, stats)
+            except KeyboardInterrupt:
+                up, down = stats["up"], stats["down"]
+                print("", flush=True)
+            print(f"[tun] forwarded up={up} down={down}", flush=True)
+        finally:
+            try:
+                if not ismac and not a.no_routes:
+                    teardown_routes_linux(ifname, tun)
+            except Exception as e:
+                print(f"[tun] route cleanup: {e}", flush=True)
+            try:
+                os.close(fd)
+            except Exception:
+                pass
+            print(f"[tun] {ifname} closed", flush=True)
+
+    if a.ping_test and not a.tun:
         uri = tun["RemoteURI"]
         assert uri.startswith("wss://")
         hostport, _, path = uri[6:].partition("/")

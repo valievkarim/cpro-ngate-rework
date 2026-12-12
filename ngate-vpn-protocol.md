@@ -164,3 +164,30 @@ host D-Bus/Qt stack); container `ping` positives with ttl=61/62 were the
 office LAN, not the tunnel — ttl=64 is the discriminator. Test harness:
 `lab/docker/e2_*.sh` (drivers run on t27, payloads mounted into containers
 as files — avoids shell-quoting layers entirely).
+
+### 5.2 PoC client with real TUN (2026-12-14)
+
+`poc_client.py --tun` is now a fully usable (if simple) VPN client: after the
+normal login it opens a real TUN interface, configures the address/routes from
+the gateway JSON and pumps live kernel packets both ways over the WebSocket.
+Needs root (`--tun` refuses otherwise). Requirements: stdlib + `gostcrypto`
+only — same no-fallbacks rule as the server.
+
+- Linux (`/dev/net/tun`, `IFF_TUN|IFF_NO_PI`, `ip` routes): **tested**.
+  Host test (`lab/docker/tun_host_test.sh`, t27):
+  `tun0` up `10.10.10.2/24`, route `192.168.100.0/24 dev tun0`,
+  system `ping 192.168.100.1` → **ttl=64** 3/3, server logged the packets,
+  clean teardown (interface removed, logout).
+  Docker test (`lab/docker/tun_docker_test.sh`, separate netns as a second
+  machine): identical result — login, TUN, ttl=64 ping, logout.
+- macOS (`utun` via PF_SYSTEM control socket, 4-byte AF header stripped/added,
+  `ifconfig`/`route` setup): **implemented but untested** — needs sudo, which
+  the user runs themselves (`lab/docker/mac_tun_test.sh` has the exact
+  commands: server on t27 with `--host 0.0.0.0 --host-pub <T27_LAN_IP>`,
+  then `sudo python3 poc_client.py --url https://<T27_LAN_IP>:18447
+  --insecure --tun --logout` from the repo root, plus `ping`/`netstat`
+  checks in §5.2 of this file).
+- DNS from the gateway JSON is intentionally not applied (documented
+  limitation); routes cover the pushed subnets unless `--no-routes`.
+- Auth matrix (`lab/docker/run_matrix.sh`, 11 scenarios incl. OTP,
+  extra-auth, locked, anon, CERT_OOU, change-password): still all PASS.
