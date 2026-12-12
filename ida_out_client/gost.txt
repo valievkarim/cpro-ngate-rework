@@ -1,0 +1,17 @@
+ready
+FAIL module 'ida_name' has no attribute 'BADADDR'
+Traceback (most recent call last):
+  File "/work/ida_gost.py", line 11, in <module>
+    ea = ida_name.get_name_ea(ida_name.BADADDR, "gDisableGOST")
+                              ^^^^^^^^^^^^^^^^
+AttributeError: module 'ida_name' has no attribute 'BADADDR'
+
+ready
+gDisableGOST ea=0xdf81b5
+xref 0x4546d0 in None type=1
+xref 0x4e28bf in main type=1
+setRequireGOST NOT FOUND
+aRequireGOST NOT FOUND
+func at 0x5047c0: _ZN10vpnSession25onHttpTransactionFinishedEP13QNetworkReply
+func at 0x5167b0: _ZN13dynamicTunnel13onWsConnectedEv
+done

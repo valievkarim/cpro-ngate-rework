@@ -117,3 +117,27 @@ No extra encryption or framing above WebSocket:
 Keepalive is WebSocket ping/pong: `dynamicTunnelPingInterval`, `dynamicTunnelPingWatchdogTimeout`, `dynamicTunnelForceMTU`, `dynamicTunnelOverridePrimaryInterface`. `onReceivedPongFromWS` (`ida_out_client/proto_23...c`) updates min/max/avg RTT stats; watchdog triggers `restartAndReconfig(cookie)`.
 
 In short: **HTTPS login → `nginxauth` cookie + JSON with `wss://` URIs + IP/DNS/route plan → one TLS-GOST WebSocket per tunnel carrying raw IP packets as binary messages → local privileged TUN writer via Unix-socket IPC.**
+
+## 5. PoC implementation (this repo)
+
+- `poc_server.py` — gateway mock (stdlib + `gostcrypto` only, hard-fails without it).
+  SessionId = `base64(Streebog-256(nginxauth cookie))`, matching the real client algorithm.
+  TLS here is plain RSA (test certs); the real gateway terminates GOST TLS in nginx+sspi/CSP
+  (`gate-sys/nginx/templates/siteCertificates.conf`: `sspi_certificate`, `sspi_verify_client`).
+  Stock client enforces a GOST peer cert and refuses RSA — PoC covers the control+data plane
+  above TLS, not the GOST handshake itself.
+- `poc_client.py` — client mock (stdlib + `gostcrypto`, no fallbacks). Covers user/pass,
+  OTP (missing/correct/wrong), extra-auth 302 follow-up, locked, anon (allowed/denied via
+  `--allow-anon`), CERT_OOU mutual TLS, change-password flow, refresh with cookie rotation,
+  logout, and WS data-plane ICMP echo (`--ping-test`).
+
+Auth matrix, all passing on t27.local 2026-12-12 (`lab/docker/run_matrix.sh`, 11 scenarios):
+1 user/pass full flow (login→WS ping→refresh→logout) PASS; 2 wrong password refused PASS;
+3 OTP missing refused PASS; 4 OTP correct PASS; 5 OTP wrong refused PASS;
+6 extra-auth 302→follow-up PASS; 7 locked refused PASS; 8 anon disabled refused PASS;
+9 client-cert (CERT_OOU) PASS; 10 expired→change-password→login PASS; 11 anon allowed PASS.
+
+Run: `poc_server.py --host 127.0.0.1 --host-pub 127.0.0.1 --port 8443 --cert ... --key ...`
+then `poc_client.py --url https://127.0.0.1:8443 --insecure --ping-test --refresh --logout`.
+GOST note: Streebog comes from the `gostcrypto` package (not hand-implemented); the only
+SHA-1 in the tree is the RFC6455 WebSocket handshake accept, which is protocol-mandated.

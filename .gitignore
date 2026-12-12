@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+cprongate/*.log
+poc_server.log
+server.crt
+server.key

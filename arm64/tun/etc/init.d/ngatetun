@@ -1,0 +1,81 @@
+#!/bin/sh
+#
+# ngatetun TUN/TAP device access for CryptoPro NGate VPN client
+#
+# chkconfig:   - 90 10
+# description: This daemon allow unpriviledged CryptoPro NGate VPN clients to configure and \
+#              access TUN/TAP network interfaces.
+
+### BEGIN INIT INFO
+# Provides:          ngatetun
+# Required-Start:    $syslog $network
+# Required-Stop:     $syslog $network
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: ngatetun - TUN/TAP device access for CryptoPro NGate VPN client
+# Description: This daemon allow unpriviledged CryptoPro NGate VPN clients to configure and
+#              access TUN/TAP network interfaces.
+### END INIT INFO
+
+DAEMON=/opt/cprongate/ngatetun
+ARGS=-D
+NAME=ngatetun
+PIDFILE=/var/run/$NAME.pid
+DESC="CryptoPro NGate VPN client TUN/TAP daemon"
+
+unset TMPDIR
+
+test -x $DAEMON || exit 0
+
+. /lib/lsb/init-functions
+
+case "$1" in
+  start)
+    # Start the daemon.
+    if start_daemon $DAEMON $ARGS; then
+      # For older LSB functions that don't handle -p argument correctly (i.e. CentOS)
+      if [ ! -e $PIDFILE ]; then
+        pidofproc $DAEMON > $PIDFILE
+      fi
+      log_success_msg "Starting $DESC ($NAME)"
+    else
+      log_failure_msg "Failed to start $DESC ($NAME)"
+    fi
+    ;;
+
+  stop)
+    # Stop the daemon.
+    if [ -e $PIDFILE ]; then
+      pidofproc $DAEMON > /dev/null && status="0" || status="$?"
+      if [ "$status" = 0 ]; then
+        killproc $DAEMON
+        /bin/rm -f $PIDFILE
+        log_success_msg "Stoppping the $DESC ($NAME)"
+      fi
+    else
+      log_warning_msg "$NAME process is not running"
+    fi
+    ;;
+
+  restart|force-reload)
+    # Restart the daemon.
+    $0 stop && sleep 2 && $0 start
+    ;;
+
+  status)
+    # Check the status of the process.
+    if [ -e $PIDFILE ]; then
+      pidofproc $DAEMON > /dev/null && log_success_msg "$NAME process is running" && exit 0 || exit $?
+    else
+      log_warning_msg "$NAME process is not running"
+    fi
+    ;;
+
+  *)
+    N=/etc/init.d/${0##*/}
+    echo "Usage: $N {start|stop|force-reload|restart|status}" >&2
+    exit 1
+    ;;
+esac
+
+exit 0

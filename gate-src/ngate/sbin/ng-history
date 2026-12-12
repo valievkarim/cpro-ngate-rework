@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+
+paste -sd '#\n' /root/.bash_history | gawk -F"#" '{d=$2 ; $2="";print NR" "strftime("%d/%m/%y %T",d)" "$0}'

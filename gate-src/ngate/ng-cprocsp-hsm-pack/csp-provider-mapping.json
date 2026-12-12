@@ -1,0 +1,44 @@
+{
+  "Crypto-Pro Enhanced RSA and AES HSM CSP$NUM$": {
+    "Image Path": "/opt/cprocsp/lib/$ARCH$/libcspr.so",
+    "Type": 24,
+    "Channel": ".clientk2$CHANNEL$",
+    "Media": "HSMDB",
+    "Function Table Name": "CPSRV_GetFunctionTable"
+  },
+  "Crypto-Pro GOST R 34.10-2012 HSM CSP$NUM$": {
+    "Image Path": "/opt/cprocsp/lib/$ARCH$/libcspr.so",
+    "Type": 80,
+    "Channel": ".clientk2$CHANNEL$",
+    "Media": "HSMDB",
+    "Function Table Name": "CPSRV_GetFunctionTable"
+  },
+  "Crypto-Pro GOST R 34.10-2012 Strong HSM CSP$NUM$": {
+    "Image Path": "/opt/cprocsp/lib/$ARCH$/libcspr.so",
+    "Type": 81,
+    "Channel": ".clientk2$CHANNEL$",
+    "Media": "HSMDB",
+    "Function Table Name": "CPSRV_GetFunctionTable"
+  },
+  "Crypto-Pro Enhanced RSA and AES HSM 1.0 CSP$NUM$": {
+    "Image Path": "/opt/cprocsp/lib/$ARCH$/libcspr.so",
+    "Type": 24,
+    "Channel": ".clientk2$CHANNEL$",
+    "Media": "HSM",
+    "Function Table Name": "CPSRV_GetFunctionTable"
+  },
+  "Crypto-Pro GOST R 34.10-2012 HSM 1.0 CSP$NUM$": {
+    "Image Path": "/opt/cprocsp/lib/$ARCH$/libcspr.so",
+    "Type": 80,
+    "Channel": ".clientk2$CHANNEL$",
+    "Media": "HSM",
+    "Function Table Name": "CPSRV_GetFunctionTable"
+  },
+  "Crypto-Pro GOST R 34.10-2012 Strong HSM 1.0 CSP$NUM$": {
+    "Image Path": "/opt/cprocsp/lib/$ARCH$/libcspr.so",
+    "Type": 81,
+    "Channel": ".clientk2$CHANNEL$",
+    "Media": "HSM",
+    "Function Table Name": "CPSRV_GetFunctionTable"
+  }
+}

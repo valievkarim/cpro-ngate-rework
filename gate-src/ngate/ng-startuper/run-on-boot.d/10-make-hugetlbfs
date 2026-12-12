@@ -1,0 +1,30 @@
+#!/bin/bash
+
+ARCH=$(uname -m)
+
+case $ARCH in
+  x86_64)
+    echo "Architecture is amd64, continue..."
+    ;;
+  aarch64)
+    echo "Architecture is arm64, exiting..." && exit 0
+    ;;
+  *)
+    echo "Unknown architecture ${ARCH}!" && exit 3
+    ;;
+esac
+
+if [ -f /opt/ngate/nodeversion.txt ]; then
+    echo "It is a node, continue..."
+else
+    echo "Skip it - it is not a node..." && exit 0
+fi
+
+
+echo "Preparing huge tables..."
+
+mkdir -p /var/run/hugetlbfs
+mount -t hugetlbfs none /var/run/hugetlbfs || (echo "FAILED!" && exit 3)
+echo 1024 > /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
+
+echo "Huge tables have been prepared..."

@@ -1,0 +1,66 @@
+{%
+    local auth_err_code = ng_error_code or -2
+    local auth_err_msg  = ng_error_msg  or ''
+
+    local ERR_AUTH_NO_USERNAME_PASSWD = 1
+    local ERR_AUTH_INCORRECT_USERNAME_PASSWD = 2
+    local ERR_AUTH_LDAP_SERVER_ISSUES = 3
+    local ERR_AUTH_DB_SERVER_ISSUES = 4
+    local ERR_AUTH_INCORRECT_CERTIFICATE_ATTR = 5
+    local ERR_NO_RESOURCES_FOR_USER = 6
+    local ERR_EXTRA_AUTH_TIMEOUT = 7
+    -- local ERR_EXTRA_AUTH_REQUIRED = 8
+    -- local ERR_PASSWORD_CHANGE = 9
+    -- local ERR_PASSWORD_CHANGE_STATUS = 10
+    local ERR_SESSIONS_LIMIT_EXCEED = 11
+    local ERR_UNEXPECTED = 1024
+    local ERR_INTERNAL_ERROR = -1
+    local ERR_UNKNOWN_ERROR = -2
+    local ERR_NO_ERROR_REASON = -3
+
+
+    local err_table = {}
+    err_table[ERR_AUTH_NO_USERNAME_PASSWD]         = 'No username or password provided.'
+    err_table[ERR_AUTH_INCORRECT_USERNAME_PASSWD]  = 'Username or password is incorrect.'
+    err_table[ERR_AUTH_LDAP_SERVER_ISSUES]         = 'There is an issue with LDAP server.'
+    err_table[ERR_AUTH_DB_SERVER_ISSUES]           = 'There is an issue with DB server.'
+    err_table[ERR_AUTH_INCORRECT_CERTIFICATE_ATTR] = 'Incorrect certificate attribute.'
+    err_table[ERR_NO_RESOURCES_FOR_USER]           = 'There is no resources available for user.'
+    err_table[ERR_EXTRA_AUTH_TIMEOUT]              = 'Second authentication factor timeout.'
+    err_table[ERR_SESSIONS_LIMIT_EXCEED]           = 'Active sessions limit exceeded.'
+    err_table[ERR_UNEXPECTED]                      = 'Unexpected error.'
+    err_table[ERR_INTERNAL_ERROR]                  = 'Internal error.'
+    err_table[ERR_NO_ERROR_REASON]                 = 'No error reason given.'
+    err_table[ERR_UNKNOWN_ERROR]                   = 'Unknown error.'
+
+
+    local error_user_msg = err_table[tonumber(auth_err_code)] or 'Unexpected error.'
+%}
+<!DOCTYPE html>
+<!-- Error message: {{auth_err_msg}} -->
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <title>nGate | Login failed</title>
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport"/>
+    <!-- Bootstrap 3.3.5 -->
+    <link rel="stylesheet" href="ng-static/bootstrap.min.css"/>
+    <!-- Theme style -->
+    <link rel="stylesheet" href="ng-static/AdminLTE.min.css"/>
+  </head>
+  <body class="hold-transition login-page">
+    <div class="login-box">
+      <div class="login-logo">
+	   nGate
+      </div><!-- /.login-logo -->
+      <div class="login-box-body">
+          <center><h3>There is no resources you may use at the moment.</h3></center>
+          <center>{{error_user_msg}}</center>
+          <center><p><a href="/">Try again</a> later.</p></center>
+      </div><!-- /.login-box-body -->
+    </div><!-- /.login-box -->
+  </body>
+</html>
+

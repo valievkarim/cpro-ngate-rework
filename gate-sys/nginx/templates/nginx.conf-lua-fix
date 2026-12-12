@@ -1,0 +1,70 @@
+user nginx;
+worker_processes  2;
+
+include /etc/opt/ngate/nginx/ngg-*.conf;
+
+error_log  /var/log/ngate/nginx/global-error.log warn;
+pid        /var/run/nginx.pid;
+
+
+events {
+    worker_connections  1024;
+}
+
+
+http {
+
+    client_body_temp_path      /var/spool/nginx/client_body_temp;
+    proxy_temp_path            /var/spool/nginx/proxy_temp;
+    uwsgi_temp_path            /var/spool/nginx/uwsgi_temp;
+
+    include       /etc/opt/ngate/nginx/mime.types;
+    default_type  text/html;
+    sendfile        on;
+    keepalive_timeout  65;
+    server_tokens off;
+
+    log_format ng_main '$server_name $proxy_protocol_addr $remote_addr - $server_port $http_host [$time_local] "$request" '
+                       '$status $bytes_sent $request_time $upstream_response_time "$http_referer" '
+                       '"$http_user_agent" "$http_x_forwarded_for"';
+
+    access_log  /var/log/ngate/nginx/http-access.log ng_main buffer=64k flush=20s;
+    error_log /var/log/ngate/nginx/http-error.log warn;
+
+    lua_package_path '?.lua;/usr/share/lua/5.1/?.lua;/opt/ngate/ng-lua/lua-resty-template/?.lua;/opt/ngate/ng-lua/?.lua;;';
+
+    include /etc/opt/ngate/nginx/ng-*.conf;
+    include /etc/opt/ngate/nginx/ngh-*.conf;
+
+    server {
+        listen       80;
+        server_name  ng-mc;
+
+        add_header X-Frame-Options SAMEORIGIN;
+
+        add_header X-Content-Type-Options nosniff;
+
+        add_header X-XSS-Protection "1; mode=block";
+
+        add_header Strict-Transport-Security "max-age=31536000; includeSubdomains;";
+
+        if ($request_method !~ ^(GET|HEAD|POST|PUT|DELETE)$ )
+        {
+            return 444;
+        }
+
+        return 301 https://$host:8000$request_uri;
+
+        error_page 403 /ng-static/templates/error/403.html;
+        error_page 404 /ng-static/templates/error/404.html;
+        error_page 495 /ng-static/templates/error/495.html;
+        error_page 496 /ng-static/templates/error/496.html;
+        error_page 497 /ng-static/templates/error/497.html;
+
+        error_page 500 502 503 504 /ng-static/templates/error/50x.html;
+
+    }
+
+}
+
+

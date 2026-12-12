@@ -1,0 +1,31 @@
+ready
+0x4546d0 no func
+decompiled 0x4546d0 len=4
+  0x4546b2: Elf64_Sym  	<	  offset  (0000000000467206aBioMethGetGets 	-	  offset  $(0000000000455A08unk_455A08$	,	 12h	,	 0	,	 0Dh	,	 	\	
+  0x4546b7: Elf64_Sym  	<	  offset  (0000000000467206aBioMethGetGets 	-	  offset  $(0000000000455A08unk_455A08$	,	 12h	,	 0	,	 0Dh	,	 	\	
+  0x4546bc: Elf64_Sym  	<	  offset  (000000000046A45BaZnst7Cxx1112ba_67 	-	  offset  $(0000000000455A08unk_455A08$	,	 22h	,	 0	,	 0Dh	,\	
+  0x4546c1: Elf64_Sym  	<	  offset  (000000000046A45BaZnst7Cxx1112ba_67 	-	  offset  $(0000000000455A08unk_455A08$	,	 22h	,	 0	,	 0Dh	,\	
+  0x4546c6: Elf64_Sym  	<	  offset  (000000000046A45BaZnst7Cxx1112ba_67 	-	  offset  $(0000000000455A08unk_455A08$	,	 22h	,	 0	,	 0Dh	,\	
+  0x4546cb: Elf64_Sym  	<	  offset  (000000000046A45BaZnst7Cxx1112ba_67 	-	  offset  $(0000000000455A08unk_455A08$	,	 22h	,	 0	,	 0Dh	,\	
+  0x4546d0: Elf64_Sym  	<	  offset  (000000000047B56DaGdisablegost 	-	  offset  $(0000000000455A08unk_455A08$	,	 11h	,	 0	,	 1Ch	,	 	\	
+  0x4546d5: Elf64_Sym  	<	  offset  (000000000047B56DaGdisablegost 	-	  offset  $(0000000000455A08unk_455A08$	,	 11h	,	 0	,	 1Ch	,	 	\	
+  0x4546da: Elf64_Sym  	<	  offset  (000000000047B56DaGdisablegost 	-	  offset  $(0000000000455A08unk_455A08$	,	 11h	,	 0	,	 1Ch	,	 	\	
+  0x4546df: Elf64_Sym  	<	  offset  (000000000047B56DaGdisablegost 	-	  offset  $(0000000000455A08unk_455A08$	,	 11h	,	 0	,	 1Ch	,	 	\	
+  0x4546e4: Elf64_Sym  	<	  offset  (000000000047B56DaGdisablegost 	-	  offset  $(0000000000455A08unk_455A08$	,	 11h	,	 0	,	 1Ch	,	 	\	
+  0x4546e9: Elf64_Sym  	<	  offset  (00000000004A085AaSslCertAdd0Cha 	-	  offset  $(0000000000455A08unk_455A08$	,	 12h	,	 0	,	 0Dh	,	 	\	
+0x4e28bf in func main [0x4e0cb0-0x4e40ed]
+decompiled 0x4e28bf len=47192
+  0x4e28a1: mov     ) byte ptr  	[	!rax!	+	56h	]	)	,	 *0*
+  0x4e28a6: mov     )!rsi!)	,	 *	[	!rsp!	+	308h	+	var_270	]	*; QCommandLineOption *
+  0x4e28ab: mov     )!rsi!)	,	 *	[	!rsp!	+	308h	+	var_270	]	*; QCommandLineOption *
+  0x4e28b0: mov     )!rdi!)	,	 *	[	!rsp!	+	308h	+	var_2F8	]	*; this
+  0x4e28b5: call    )%(0000000000866430_ZNK18QCommandLineParser5isSetERK18QCommandLineOption%); (0000000000866430QCommandLineParser::isSet(QCommandLineOption const&)
+  0x4e28ba: mov     )!rdx!)	,	 * offset  &(0000000000DF81B6gDisableProxy&*
+  0x4e28bf: mov     )!rax!)	,	 * offset  &(0000000000DF81B5gDisableGOST&*
+  0x4e28c4: mov     )!rax!)	,	 * offset  &(0000000000DF81B5gDisableGOST&*
+  0x4e28c9: call    )%(000000000055BE20_ZN6Logger14globalInstanceEv%); (000000000055BE20Logger::globalInstance(void)
+  0x4e28ce: mov     )!rdx!)	,	 * offset  (0000000000DF8224gIsDaemon*
+  0x4e28d3: mov     )!rdx!)	,	 * offset  (0000000000DF8224gIsDaemon*
+  0x4e28d8: lea     )!rsi!)	,	 *	[	!rsp!	+	308h	+	var_1F0	]	*; QString *
+found 0 RequireGOST funcs
+done

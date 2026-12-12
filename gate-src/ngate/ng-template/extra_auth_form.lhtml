@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>nGate | Log in</title>
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <!-- Bootstrap 3.3.5 -->
+    <link rel="stylesheet" href="ng-static/bootstrap.min.css">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="ng-static/AdminLTE.min.css">
+  </head>
+  <body class="hold-transition login-page">
+    <div class="login-box">
+      <div class="login-logo">
+      </div><!-- /.login-logo -->
+      <div class="login-box-body">
+	  <center><h2>nGate extra authentication</h2></center>
+        <p class="login-box-msg">{{ message }}</p>
+        <form action="/ng_extra_auth" method="post">
+          <div class="form-group has-feedback">
+            <input type="password" name="password" autocomplete="off" class="form-control" placeholder="OTP">
+          </div>
+          <div class="row">
+            <div class="col-xs-4">
+              <a href="/ng_logout" class="btn btn-primary btn-block btn-flat">Back</a>
+            </div><!-- /.col -->
+            <div class="col-xs-4">
+            </div><!-- /.col -->
+            <div class="col-xs-4">
+              <button type="submit" class="btn btn-primary btn-block btn-flat">Sign In</button>
+            </div><!-- /.col -->
+          </div>
+        </form>
+      </div><!-- /.login-box-body -->
+    </div><!-- /.login-box -->
+  </body>
+</html>

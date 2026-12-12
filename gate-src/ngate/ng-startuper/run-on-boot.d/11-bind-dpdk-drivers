@@ -1,0 +1,57 @@
+#!/usr/bin/python3
+
+import os
+import sys
+import json
+
+from ngate_common import is_node, Constants, run_process
+
+if Constants.ARCH_NAME != 'amd64':
+    print('It is not amd64. Exiting')
+    exit(0)
+
+if not is_node():
+    print('It is not a node. Exiting')
+    exit(0)
+
+try:
+
+    if not os.path.exists(Constants.NG_IPSEC_INTERFACES_FNAME):
+        print('No settings file to bind IPsec. Exiting')
+        exit(0)
+
+    dpdk_device_settings = None
+    with open(Constants.NG_IPSEC_INTERFACES_FNAME, 'r') as f:
+        dpdk_device_settings = json.loads(f.read())
+
+    if not dpdk_device_settings:
+        print('No interfaces to bind IPsec. Exiting')
+        exit(0)
+
+    try:
+        for pci_slot, device_dict in dpdk_device_settings.items():
+            was_bound = False
+            for dpdk_driver in Constants.IPSEC_KERNEL_DRIVER_TO_DPDK_DRIVER[device_dict['kernel_driver']]:
+                print(f'Binding DPDK driver {dpdk_driver} for {pci_slot} ...')
+                retcode, proc_data = run_process(['dpdk-devbind', '-b', dpdk_driver, pci_slot])
+                if retcode == 0:
+                    print(f'Bound DPDK driver {dpdk_driver} for {pci_slot}: OK')
+                    was_bound = True
+                    break
+                msg = f'code {retcode}: {proc_data}'
+                print(f'Failed to bind {pci_slot} to driver {dpdk_driver}: {msg}')
+
+            if not was_bound:
+                dpdk_drivers = str(device_dict['kernel_driver'])
+                msg = f'Error: bind failed for {pci_slot} - cannot bind to neither of {dpdk_drivers} drivers'
+                print(msg, file=sys.stderr)
+
+    except KeyError as e:
+        print('Error: Unknown kernel driver: {}'.format(str(e)), file=sys.stderr)
+
+except Exception as e:
+    print("Error: " + str(e), file=sys.stderr)
+    exit(7)
+
+print("Done")
+exit(0)

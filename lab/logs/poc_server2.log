@@ -1,0 +1,8 @@
+[up] ngate-poc-server on 127.0.0.1:8443 (RemoteURI host=127.0.0.1)
+[auth] login attempt from ('127.0.0.1', 57260) body=b'username=test&password=test'
+[auth] login OK for ('127.0.0.1', 57260), cookie set, config sent
+[ws] tunnel up for ('127.0.0.1', 57261)
+[ws] IP pkt from ('127.0.0.1', 57261) len=36 4500002400000000400142240a0a0a02c0a86401
+[ws] ICMP echo-reply sent len=36
+[auth] logout from ('127.0.0.1', 57262)
+[ws] tunnel down for ('127.0.0.1', 57261)

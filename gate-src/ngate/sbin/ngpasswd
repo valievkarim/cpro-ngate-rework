@@ -1,0 +1,70 @@
+#!/bin/bash
+set -e
+
+if [ $# -gt 1 ]; then
+  echo "$0: too many arguments"
+  echo "Usage: $0 <username>"
+  exit 2
+fi
+
+if [ $(id -u) -ne "0" ]; then
+  echo "You must be root to be able to modify password databases"
+  logger -p auth.info -t $(basename $0) Attempt to modify password databases by non-root users
+  exit 4
+fi
+
+ME=$(basename $0)
+if [ "$ME" = "ngpasswd" ]; then
+  PASSWDFILE="/data/config/base/password.sha512"
+  if [ -z $1 ]; then
+    USERNAME="root"
+  else
+    USERNAME=$1
+  fi
+elif [ "$ME" = "ngwebpasswd" ]; then
+  PASSWDFILE="/data/config/base/password.admin-frontend.sha512"
+  if [ -z $1 ]; then
+    USERNAME="ng-admin"
+  else
+    USERNAME=$1
+  fi
+  WEB_TAG="web "
+else
+  exit 1
+fi
+
+if [ ! -f $PASSWDFILE ]; then
+  echo "Password database doesn't exist"
+  logger -p auth.info -t $(basename $0) Password database doesn\'t exist
+  exit 5
+fi
+
+if [ -z $(sed -n '/^'${USERNAME}':/p' $PASSWDFILE) ]; then
+  echo "User (${USERNAME}) wasn't found in password database"
+  logger -p auth.info -t $(basename $0) User \($USERNAME\) wasn\'t found in password database
+  exit 3
+fi
+
+while true
+do
+  echo -n "Enter new $WEB_TAG$USERNAME's password: "
+  read -s FIRST_PASS
+  echo -ne "\nRetype password: "
+  read -s SECOND_PASS
+  echo
+
+  if [ "$FIRST_PASS" = "$SECOND_PASS" ]; then
+    PASSWORD="$FIRST_PASS"
+    retval=0
+    break;
+  else
+    echo "Entered passwords don't match"
+  fi
+done
+
+PASSWORD_HASH=$(mkpasswd -m sha-512 --stdin <<< "$PASSWORD" | sed 's/\//\\\//g')
+
+sed -i -r -e 's/^'${USERNAME}':.*/'${USERNAME}':'${PASSWORD_HASH}'/' $PASSWDFILE
+
+echo "Password updated successfully"
+logger -p auth.info -t $(basename $0) Password updated successfully for user $USERNAME

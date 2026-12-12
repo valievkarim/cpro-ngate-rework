@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>nGate | Portal</title>
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <!-- Bootstrap 3.3.5 -->
+    <link rel="stylesheet" href="ng-static/bootstrap.min.css">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="ng-static/AdminLTE.min.css">
+  </head>
+  <body class="hold-transition login-page">
+    <div class="login-box">
+      <div class="login-logo">
+	   nGate Resources Portal
+      </div><!-- /.login-logo -->
+      <div class="login-box-body">  
+		<center><h3>You may use following resources:</h3></center>
+
+
+{% for _, res in ipairs(res_list) do %}
+    <p><img src="{{res.icon}}"/>&nbsp;{{res.desc}}: <a href="{{res.base_url}}">{{res.name}}</a></p>
+{% end %}
+
+    <p><a href="/ng_logout">Logout</a></p>
+
+      </div><!-- /.login-box-body -->
+    </div><!-- /.login-box -->
+  </body>
+</html>
+
