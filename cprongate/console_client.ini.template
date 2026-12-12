@@ -1,0 +1,13 @@
+;url=https://ng-test.cryptopro.ru
+;username=test
+;password=test
+
+;url=https://ng-test-cert.cryptopro.ru
+;certificateCommonName="Петров Александр Васильевич"
+;certificateSha1="85cc1e07508409531b9cf770fcf3796a6a9d88d5"
+;certificateContainerPIN=1q2w3e4r5
+
+;verbose=5
+;journalVerbose=5
+
+;keepSession=true

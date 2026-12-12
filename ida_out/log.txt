@@ -1,0 +1,3 @@
+waiting for autoanalysis...
+autoanalysis done
+hexrays init ok

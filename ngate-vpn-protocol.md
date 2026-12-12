@@ -1,0 +1,119 @@
+# CryptoPro NGate VPN — protocol notes
+
+Version: `1.0.20-98-ga6f39b7` (Linux x64 offline installer)
+
+Installer download:
+
+- https://ng-client.cryptopro.ru/installer/offline/linux_x64/installerLin-offline-1.0.20-98-ga6f39b7-x64
+
+Local copies / unpacked artifacts in this dir:
+
+- `installerLin-offline-1.0.20-98-ga6f39b7-x64` — original QtIF 4.1.1 offline installer (ELF x64, 43M)
+- `cprongate/` — merged payload (like `PKGBUILD` copies to `/opt/cprongate/`):
+  - `ngateclient` (28M ELF GUI client)
+  - `ngateconsoleclient` (12M ELF console client)
+  - `ngatetun` (10M ELF privileged TUN helper)
+  - `7za`, `ngate_logo_*.png`, `qt.conf`, `*.template`
+- `unpacked/seg1|seg2|seg3` — per-component 7z carves
+- `ida_out/tun_*.c` — IDA Hex-Rays decompilation of `ngatetun`
+- `ida_out_client/proto_*.c`, `ida_out_client/gw_*.c` — IDA Hex-Rays decompilation of `ngateconsoleclient`
+- `ida_dump*.py`, `dbg_demangle.py` — IDA batch scripts used via `/Users/karim/ida-docker/idat`
+
+IDA used as:
+
+```bash
+/Users/karim/ida-docker/idat -A -S/work/ida_client_dump2.py /work/cprongate/ngateconsoleclient
+/Users/karim/ida-docker/idat -A -S/work/ida_dump2.py /work/cprongate/ngatetun
+```
+
+## 1. Processes / trust boundary
+
+- `ngateclient` / `ngateconsoleclient`: control plane + WebSocket data plane. Key classes: `vpnSession`, `dynamicTunnel`, `gatewayConfig`, `tunnelConfig`, `dynamicTunnelConfig`.
+- `ngatetun`: privileged helper. Owns `/dev/net/tun`, routes, DNS. Talks to clients over `QLocalSocket` `/tmp/ngatetuncmdint` (`/tmp/ngatectrlint` in GUI build).
+
+Local IPC framing (`commandInterfaceInstance::handleRead`, `ida_out/tun_004d7c20...c`): 8-byte length header + `QDataStream`-serialized block. Dispatch in `commandInterfaceInstance::processCommand` (`ida_out/tun_004d7240...c`):
+
+- Commands: `Unknown, OpenTun, CloseTun, ConfigureTun, DeconfigureTun, GetConfigInfo`
+- Packets: `Unknown, NetPacket`
+- Responses: `Ok, Failed`
+
+`OpenTun` uses base name `ntun2`, calls `tunDevice::openDevice` (`open("/dev/net/tun")` + `ioctl(TUNSETIFF)`, `ida_out/tun_004d2610...c`), then `ConfigureTun` → `tunDevice::configure` (`ida_out/tun_004d3d30...c`).
+
+## 2. Control plane: HTTPS + `nginxauth` cookie
+
+`vpnSession::login` (`ida_out_client/proto_01_...login...c`):
+
+```text
+POST https://<gateway>/ng_login_and_cln_tunnels
+Content-Type: application/x-www-form-urlencoded
+
+username=<urlenc>&password=<urlenc>&otppin=<urlenc>&otp=<urlenc>
+```
+
+If no credentials are configured it does `GET` on the same URL. Client cert from CryptoPro CSP can be attached via `QSslConfiguration`.
+
+Response handling in `vpnSession::onHttpTransactionFinished` (`ida_out_client/proto_16_...onHttpTransactionFinished...c`):
+
+- Requires `Set-Cookie: nginxauth=...`. That value becomes `vpnSession::mAuthCookie`.
+- Checks `X-NG-Request-Password: 0/1`, `X-NG-Request-OTP-PIN: 1`, `X-NG-Request-OTP: 1`, `X-NG-Password-Change: prohibited/allowed/suggested/required`. These drive `extraAuth()`, OTP dialog, or `changePassword()`.
+- Other endpoints:
+  - `/ng_refresh_tunnel_session`
+  - `/ng_tunnel_logout`
+  - `/ng_change_password` (`&oldpassword=&newpassword=&newpasswordconfirmation=`)
+- TLS verified with GOST chain + OCSP/CRL. `onHttpTransactionEncrypted` logs `SSL handshake succesful` and caches issuer list; `GOST required but peer using non-GOST cert -> stop`.
+
+Session ID in `vpnSession::computeSessionId` (`ida_out_client/proto_20_...computeSessionId...c`):
+
+```text
+SessionId = base64( HASH( value_of_nginxauth_cookie ) )
+```
+
+`HASH` is `CryptCreateHash(hProv, 32801 /* CALG_GR3411_2012_256 */, ...)` via `CryptAcquireContext(PROV_GOST_2012_256)`, fallback to `QCryptographicHash::Sha256` if no CryptoPro provider. `vpnSession::obfuscateSessionIdHeader` (`ida_out_client/proto_13...c`) only masks `nginxauth=([^;]*)` and `Sec-WebSocket-Accept` in logs; wire value is unchanged.
+
+## 3. Gateway config JSON
+
+`gatewayConfig::parseFromJSon` (`ida_out_client/gw_0051aa40...parseFromJSon...c`) expects:
+
+```json
+{
+  "TCPTunnels": [ { "RemoteURI": "wss://...", "ClientAddress": "...", "Netmask": "...", "GatewayAddress": "...", "MTU": 0, "Metric": { "Interface": { "Linux": 0 }, "Route": { "Linux": 0 } }, "DNSs": [], "Subnets": [{ "Network": "...", "Netmask": "..." }], "Name": "...", "Description": "...", "LocalPort": 0, "Version": "..." } ],
+  "IPTunnels": [ "... same ..." ],
+  "AuthCookie": "..."
+}
+```
+
+All tunnel URIs must be `wss://`, else `WSS (ssl based websocket) is expected`.
+
+Per-tunnel fields:
+
+- `tunnelConfig::getTunnelRemoteURI` (`RemoteURI`), `getTunnelStartCommand` (`OnTunnelUp.StartCommand.Linux`)
+- `dynamicTunnelConfig::getTunnelDNSes` (`DNSs[]`), interface/route metrics
+- `dynamicTunnel::constructConfigurationCmd` (`ida_out_client/proto_29...constructConfigurationCmd...c`) builds the `ConfigureTun` map:
+
+```text
+ClientAddress, Netmask, MTU, InterfaceMetric, RouteMetric,
+GatewayAddress, Network/Subnets + Netmask, ExcludeAddress%i,
+Resource%i, DNSs -> Dns%i, SearchDomains -> SearchDomain%i,
+DomainName, OverridePrimaryInterface
+```
+
+That map is sent over the local socket; `ngatetun` applies IP, MTU, metrics, routes (`0.0.0.0/1` + `128.0.0.0/1` split style), DNS/resolv.conf/NetworkManager, then `bringUp()`.
+
+## 4. Data plane: `wss://` binary WebSocket, raw IP packets
+
+One `QWebSocket` per tunnel, started in `dynamicTunnel::start` (`ida_out_client/proto_31...start...c`):
+
+- URL = `RemoteURI` from config, hostname replaced by resolved IPv4 (`resolveAndStart`/`onResolve`).
+- `Cookie: nginxauth=<authcookie>` header, proxy from `QNetworkProxyFactory`, `QSslConfiguration` with GOST ciphersuites (`GOST2012-GOST8912-GOST8912`, `GOST2001-GOST89-GOST89`, `TLS_GOSTR341001_WITH_28147_CNT_IMIT`, etc.).
+- Signals: `binaryMessageReceived -> onReceivedPktFromWS`, `pong -> onReceivedPongFromWS`, `connected -> onWsConnected`, `disconnected/error/sslErrors`.
+
+`dynamicTunnel::onWsConnected` (`ida_out_client/proto_34...onWsConnected...c`) verifies peer cert, optionally enforces GOST cert, sends `interfaceOpened`, connects `receivedPacket -> onReceivedPktFromTUN`, flushes queued TUN packets.
+
+No extra encryption or framing above WebSocket:
+
+- `dynamicTunnel::onReceivedPktFromTUN` (`ida_out_client/proto_27...c`): `QWebSocket::sendBinaryMessage(raw_ip_packet)`, or queue if WS not connected.
+- `dynamicTunnel::onReceivedPktFromWS` (`ida_out_client/proto_26...c`): if TUN ready, `putPacketToSend()` to `ngatetun`; else append to local queue. `ngatetun` `readPacket`/`writePacket` are plain queue pop/push to the TUN fd.
+
+Keepalive is WebSocket ping/pong: `dynamicTunnelPingInterval`, `dynamicTunnelPingWatchdogTimeout`, `dynamicTunnelForceMTU`, `dynamicTunnelOverridePrimaryInterface`. `onReceivedPongFromWS` (`ida_out_client/proto_23...c`) updates min/max/avg RTT stats; watchdog triggers `restartAndReconfig(cookie)`.
+
+In short: **HTTPS login → `nginxauth` cookie + JSON with `wss://` URIs + IP/DNS/route plan → one TLS-GOST WebSocket per tunnel carrying raw IP packets as binary messages → local privileged TUN writer via Unix-socket IPC.**

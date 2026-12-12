@@ -1,0 +1,3 @@
+installer-gate-1.0-R2-1-20221010-arm64.iso filter=lfs diff=lfs merge=lfs -text
+installerLin-offline-1.0.20-98-ga6f39b7-x64 filter=lfs diff=lfs merge=lfs -text
+*.i64 filter=lfs diff=lfs merge=lfs -text

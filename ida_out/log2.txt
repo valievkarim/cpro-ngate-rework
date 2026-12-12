@@ -1,0 +1,127 @@
+imports ok
+waiting for autoanalysis...
+autoanalysis done
+hexrays init returned True
+total funcs: 19708
+sample func 0x4b1000 .init_proc
+sample func 0x4b1020 sub_4B1020
+sample func 0x4b1030 .ftell
+sample func 0x4b1040 .pthread_cond_signal
+sample func 0x4b1050 .deflateInit_
+found 115 targets
+ok 0 0x4b3000 _ZN5QListIP24commandInterfaceInstanceED2Ev len=294
+ok 1 0x4b3020 _ZN5QListIP13tunnelIOBlockE6appendERKS1_.cold len=114
+ok 2 0x4b3052 _ZN24commandInterfaceAcceptor16instanceFinishedEv.cold len=281
+ok 3 0x4b3134 _ZN24commandInterfaceAcceptor4stopEv.cold len=579
+ok 4 0x4b31aa _ZN24commandInterfaceInstanceC2EP12QLocalSocketP7QObject.cold len=996
+ok 5 0x4b3220 _ZN24commandInterfaceInstance17handleSocketErrorEN12QLocalSocket16LocalSocketErrorE.cold len=481
+ok 6 0x4b332e _ZN9tunDevice11closeDeviceEv.cold len=177
+ok 7 0x4b3358 _ZN24commandInterfaceAcceptor19handleNewConnectionEv.cold len=215
+ok 8 0x4b3400 _ZN24commandInterfaceInstance11handleWriteEx.cold len=403
+ok 9 0x4b34ce _ZN24commandInterfaceInstance12sendResponseEP14tunnelResponse.cold len=166
+ok 10 0x4b34e8 _ZN24commandInterfaceInstance18handleTunReadReadyEv.cold len=214
+ok 11 0x4b354e _ZN9tunDevice15initEnvironmentEP7QObject.cold len=621
+ok 12 0x4b385a _ZN24commandInterfaceAcceptorC2EP7QObject.cold len=315
+ok 13 0x4b3906 _ZN9tunDevice10openDeviceEP13tunnelCommand.cold len=467
+ok 14 0x4b3a02 _ZN9tunDeviceC2E7QStringP7QObject.cold len=768
+ok 15 0x4b4884 _ZN24commandInterfaceInstance14processCommandEP13tunnelCommand.cold len=279
+ok 16 0x4b497e _ZN24commandInterfaceInstance10handleReadEv.cold len=497
+ok 17 0x4b4fd8 _ZN9tunDevice13getConfigInfoEv.cold len=451
+ok 18 0x4b5076 _ZN9tunDevice10readPacketER10QByteArray.cold len=294
+ok 19 0x4b50a8 _ZN9tunDevice16handleReadNotifyEv.cold len=182
+ok 20 0x4b50d8 _ZN9tunDevice17handleWriteNotifyEv.cold len=317
+ok 21 0x4b5192 _ZN9tunDevice7execCmdE11QStringListP7QObject.cold len=503
+ok 22 0x4b524e _ZN9tunDevice11configureIpER5tunIPttb.cold len=905
+ok 23 0x4b5452 _ZN9tunDevice13deconfigureIpEv.cold len=522
+ok 24 0x4b5516 _ZN9tunDevice15configureRoutesER5QListI8tunRouteEt.cold len=935
+ok 25 0x4b5826 _ZN9tunDevice17deconfigureRoutesEv.cold len=830
+ok 26 0x4b5a68 _ZN9tunDevice16deconfigureDNSesEv.cold len=392
+ok 27 0x4b5b04 _ZN9tunDevice7bringUpEv.cold len=284
+ok 28 0x4b5b3c _ZN9tunDevice9bringDownEv.cold len=286
+ok 29 0x4b5b74 _ZN9tunDevice11deconfigureEb.cold len=177
+ok 30 0x4b5bd0 _ZN9tunDevice16execCmdWithInputE11QStringList7QStringP7QObject.cold len=516
+ok 31 0x4b5ca4 _ZN9tunDevice14configureDNSesE5QListI12QHostAddressEb7QStringS0_IS3_E.cold len=297
+ok 32 0x4b5ddc _ZN9tunDevice22execCmdWithInputOutputE11QStringList7QStringRS1_P7QObject.cold len=560
+ok 33 0x4b630b _Z22putIOBlockToDataStreamR11QDataStreamP13tunnelIOBlock.cold len=247
+ok 34 0x4cbad0 _ZN16QRandomGenerator15SystemGenerator11closeDeviceEv len=229
+ok 35 0x4cd370 _ZN9QtPrivate11QSlotObjectIM24commandInterfaceAcceptorFvvENS_4ListIJEEEvE4implEiPNS_15QSlotObjectBaseEP7QObjectPPvPb len=737
+ok 36 0x4cd3e0 _ZN9QtPrivate11QSlotObjectIM24commandInterfaceInstanceFvvENS_4ListIJEEEvE4implEiPNS_15QSlotObjectBaseEP7QObjectPPvPb len=737
+ok 37 0x4cd450 _ZN9QtPrivate11QSlotObjectIM24commandInterfaceInstanceFvxENS_4ListIJxEEEvE4implEiPNS_15QSlotObjectBaseEP7QObjectPPvPb len=776
+ok 38 0x4cd4c0 _ZN24commandInterfaceAcceptor7stoppedEv len=287
+ok 39 0x4cd4d0 _ZN5QListIP13tunnelIOBlockE6appendERKS1_ len=1873
+ok 40 0x4cd620 _ZNK24commandInterfaceAcceptor10metaObjectEv len=310
+ok 41 0x4cd640 _ZNK24commandInterfaceInstance10metaObjectEv len=310
+ok 42 0x4cd860 _ZN24commandInterfaceAcceptor16instanceFinishedEv len=1329
+ok 43 0x4cd950 _ZN24commandInterfaceInstance16handleDisconnectEv len=2627
+ok 44 0x4ce150 _ZN24commandInterfaceAcceptor14startListeningEv len=2296
+ok 45 0x4ce320 _ZN24commandInterfaceAcceptor4stopEv len=3843
+ok 46 0x4ce890 _ZN24commandInterfaceInstanceC1EP12QLocalSocketP7QObject len=5352
+ok 47 0x4cecd0 _ZN24commandInterfaceInstance17handleSocketErrorEN12QLocalSocket16LocalSocketErrorE len=2167
+ok 48 0x4cf8d0 _ZN9tunDevice11closeDeviceEv len=5068
+ok 49 0x4cfc60 _ZN24commandInterfaceAcceptorD2Ev len=472
+ok 50 0x4cfcb0 _ZN24commandInterfaceAcceptorD0Ev len=438
+ok 51 0x4cfd10 _ZN24commandInterfaceAcceptor19handleNewConnectionEv len=1776
+ok 52 0x4cfe90 _ZN24commandInterfaceAcceptor18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv len=892
+ok 53 0x4cff20 _ZN24commandInterfaceInstance11handleWriteEx len=10389
+ok 54 0x4d08d0 _ZN24commandInterfaceInstance19checkForBlockToSendEv len=148
+ok 55 0x4d08e0 _ZN24commandInterfaceInstance12sendResponseEP14tunnelResponse len=1851
+ok 56 0x4d0a30 _ZN24commandInterfaceInstance18handleTunReadReadyEv len=3246
+ok 57 0x4d0cf0 _ZN24commandInterfaceAcceptor11qt_metacastEPKc len=312
+ok 58 0x4d0d40 _ZN24commandInterfaceInstance11qt_metacastEPKc len=312
+ok 59 0x4d0d90 _ZN24commandInterfaceAcceptor11qt_metacallEN11QMetaObject4CallEiPPv len=1164
+ok 60 0x4d0e50 _ZN9tunDevice15initEnvironmentEP7QObject len=15647
+ok 61 0x4d1e90 _ZN24commandInterfaceAcceptorC1EP7QObject len=686
+ok 62 0x4d2610 _ZN9tunDevice10openDeviceEP13tunnelCommand len=18123
+ok 63 0x4d3550 _ZN9tunDeviceC2E7QStringP7QObject len=1674
+ok 64 0x4d36c0 _ZN9tunDeviceD1Ev len=4208
+ok 65 0x4d3a40 _ZN9tunDeviceD0Ev len=130
+ok 66 0x4d3a60 _ZN24commandInterfaceInstanceD1Ev len=3417
+ok 67 0x4d3d10 _ZN24commandInterfaceInstanceD0Ev len=190
+ok 68 0x4d3d30 _ZN9tunDevice9configureEP13tunnelCommand len=56249
+ok 69 0x4d7240 _ZN24commandInterfaceInstance14processCommandEP13tunnelCommand len=8879
+ok 70 0x4d7c20 _ZN24commandInterfaceInstance10handleReadEv len=14094
+ok 71 0x4d8900 _ZN24commandInterfaceInstance18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv len=736
+ok 72 0x4d8960 _ZN24commandInterfaceInstance11qt_metacallEN11QMetaObject4CallEiPPv len=1282
+ok 73 0x4da860 _ZN9tunDevice13getConfigInfoEv len=7158
+ok 74 0x4daf60 _ZN9tunDevice10readPacketER10QByteArray len=2011
+ok 75 0x4db150 _ZN9tunDevice11writePacketERK10QByteArray len=1543
+ok 76 0x4db2c0 _ZN9tunDevice16handleReadNotifyEv len=2333
+ok 77 0x4db4a0 _ZN9tunDevice17handleWriteNotifyEv len=3567
+ok 78 0x4dbb10 _ZN9tunDevice7execCmdE11QStringListP7QObject len=9184
+ok 79 0x4dc350 _ZN9tunDevice11configureIpER5tunIPttb len=10423
+ok 80 0x4dcfc0 _ZN9tunDevice13deconfigureIpEv len=6880
+ok 81 0x4dd620 _ZN9tunDevice15configureRoutesER5QListI8tunRouteEt len=34374
+ok 82 0x4df150 _ZN9tunDevice17deconfigureRoutesEv len=25224
+ok 83 0x4e0800 _ZN9tunDevice16deconfigureDNSesEv len=5491
+ok 84 0x4e0ce0 _ZN9tunDevice7bringUpEv len=1571
+ok 85 0x4e0e70 _ZN9tunDevice9bringDownEv len=1494
+ok 86 0x4e0ff0 _ZN9tunDevice11deconfigureEb len=3201
+ok 87 0x4e1380 _ZN9tunDevice16execCmdWithInputE11QStringList7QStringP7QObject len=10628
+ok 88 0x4e1d10 _ZN9tunDevice14configureDNSesE5QListI12QHostAddressEb7QStringS0_IS3_E len=8393
+ok 89 0x4e2650 _ZN9tunDevice22execCmdWithInputOutputE11QStringList7QStringRS1_P7QObject len=12034
+ok 90 0x4e31a0 _ZN13tunnelIOBlock13getTypeStringEv len=141
+ok 91 0x4e3220 _ZN13tunnelCommand13getTypeStringEv len=1198
+ok 92 0x4e3320 _ZN14tunnelResponse13getTypeStringEv len=670
+ok 93 0x4e33b0 _ZN12tunnelPacket13getTypeStringEv len=523
+ok 94 0x4e3620 _ZN9tunDevice21packetReadyForReadingEv len=215
+ok 95 0x4e3670 _ZNK9tunDevice10metaObjectEv len=267
+ok 96 0x4e3fd0 _ZN13tunnelIOBlockC1ENS_12IOBlockClassE len=283
+ok 97 0x4e3ff0 _ZN13tunnelIOBlockD2Ev len=1277
+ok 98 0x4e40e0 _ZN13tunnelIOBlockD0Ev len=1269
+ok 99 0x4e41f0 _ZN13tunnelCommandD0Ev len=1269
+ok 100 0x4e4300 _ZN14tunnelResponseD0Ev len=1272
+ok 101 0x4e4410 _ZN12tunnelPacketD0Ev len=1266
+ok 102 0x4e4520 _ZN12tunnelPacketC1ENS_10PacketTypeE len=331
+ok 103 0x4e4550 _ZN14tunnelResponseC1ENS_12ResponseTypeE len=341
+ok 104 0x4e4580 _ZN13tunnelCommandC1ENS_11CommandTypeE len=336
+ok 105 0x4e45b0 _ZN13tunnelCommandD2Ev len=1277
+ok 106 0x4e46a0 _ZN14tunnelResponseD1Ev len=1281
+ok 107 0x4e4790 _ZN12tunnelPacketD1Ev len=1273
+ok 108 0x4e7170 _ZN9tunDevice18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv len=739
+ok 109 0x4e71e0 _ZN9tunDevice11qt_metacastEPKc len=220
+ok 110 0x4e7230 _ZN9tunDevice11qt_metacallEN11QMetaObject4CallEiPPv len=914
+ok 111 0x4e7350 _ZN13tunnelIOBlock8toStringEv len=10910
+ok 112 0x4e7c70 _Z22putIOBlockToDataStreamR11QDataStreamP13tunnelIOBlock len=2680
+ok 113 0x5582e0 _ZN22QAbstractSocketPrivate22configureCreatedSocketEv len=101
+ok 114 0x86f1c0 _ZN23QCoreApplicationPrivate27processCommandLineArgumentsEv len=1910
+done

@@ -1,0 +1,62 @@
+waiting...
+ready
+TOP FAIL No module named 'ida_demangle'
+Traceback (most recent call last):
+  File "/work/ida_client_dump2.py", line 45, in <module>
+    import ida_demangle
+ModuleNotFoundError: No module named 'ida_demangle'
+
+waiting...
+ready
+matched 0
+done2
+waiting...
+ready
+matched 46
+ok 0 0x4f9090 tunnelConfig::getTunnelRemoteURI(void) len=847
+ok 1 0x4f96f0 vpnSession::login(void) len=7367
+ok 2 0x4f9d00 vpnSession::setCredentialsAuth(QString,QString,QString,QString) len=252
+ok 3 0x4f9d60 vpnSession::setCertificateAuth(QSharedPointer<certificate>) len=789
+ok 4 0x4fa500 vpnSession::start(void) len=6053
+ok 5 0x4faad0 vpnSession::resolveAndStart(void) len=3257
+ok 6 0x4fae10 vpnSession::onResolve(QHostInfo const&) len=4233
+ok 7 0x4fb2d0 vpnSession::createTunnels(QByteArray) len=14998
+ok 8 0x4fbeb0 vpnSession::refreshTunnels(QByteArray) len=72654
+ok 9 0x4fe140 vpnSession::extraAuth(void) len=7883
+ok 10 0x4fe830 vpnSession::logout(void) len=5969
+ok 11 0x500100 vpnSession::refresh(void) len=7527
+ok 12 0x501290 vpnSession::onHttpTransactionEncrypted(QNetworkReply *) len=5176
+ok 13 0x501740 vpnSession::obfuscateSessionIdHeader(QByteArray &) len=3790
+ok 14 0x501a40 vpnSession::printRequest(QNetworkReply *,QByteArray) len=21775
+ok 15 0x503080 vpnSession::changePassword(QString,QString,QString) len=7487
+ok 16 0x5047c0 vpnSession::onHttpTransactionFinished(QNetworkReply *) len=60925
+ok 17 0x5088d0 dynamicTunnel::resolveAndStart(QNetworkCookie) len=3443
+ok 18 0x50bd10 dynamicTunnel::onResolve(QHostInfo const&) len=4115
+ok 19 0x50c1a0 vpnSession::printReply(QNetworkReply *) len=9712
+ok 20 0x50cf10 vpnSession::computeSessionId(QByteArray) len=5854
+ok 21 0x50d520 dynamicTunnel::updateStatus(void) len=13650
+ok 22 0x50eaa0 dynamicTunnel::dynamicTunnel(QSslConfiguration,dynamicTunnelConfig,QSet<QHostAddress>,tunnelCommandInterface *,QObject *) len=5097
+ok 23 0x50fdc0 dynamicTunnel::onReceivedPongFromWS(unsigned long long,QByteArray const&) len=4206
+ok 24 0x5112f0 dynamicTunnel::obfuscateSecWebsocketAcceptHeader(QByteArray &) len=2013
+ok 25 0x511490 dynamicTunnel::onWsConnectionError(QAbstractSocket::SocketError) len=3657
+ok 26 0x511880 dynamicTunnel::onReceivedPktFromWS(QByteArray) len=1702
+ok 27 0x511a30 dynamicTunnel::onReceivedPktFromTUN(QByteArray) len=1700
+ok 28 0x511c10 dynamicTunnel::onWsDisconnected(void) len=9632
+ok 29 0x512b20 dynamicTunnel::constructConfigurationCmd(void) len=20485
+ok 30 0x514560 dynamicTunnel::printWsPeerRequest(QNetworkRequest,bool) len=6962
+ok 31 0x514c40 dynamicTunnel::start(void) len=12954
+ok 32 0x5158b0 dynamicTunnel::restart(QNetworkCookie) len=13818
+ok 33 0x516630 dynamicTunnel::restartAndReconfig(QNetworkCookie) len=1344
+ok 34 0x5167b0 dynamicTunnel::onWsConnected(void) len=16489
+ok 35 0x518880 vpnSession::startCommand(QString) len=301
+ok 36 0x518d20 _ZN9QtPrivate18QFunctorSlotObjectIZN13dynamicTunnelC4E17QSslConfiguration19dynamicTunnelConfig4QSetI12QHostAddressEP22tunnelCommandInterfaceP7QObjectEUlvE_Li0ENS_4ListIJEEEvE4implEiPNS_15QSlotObjectBaseESA_PPvPb.lto_priv.0 len=3381
+ok 37 0x519af0 tunnelConfig::getTunnelStartCommand(void) len=2699
+ok 38 0x51a150 dynamicTunnelConfig::operator==(dynamicTunnelConfig const&)const len=139
+ok 39 0x51a170 dynamicTunnelConfig::operator!=(dynamicTunnelConfig const&)const len=142
+ok 40 0x51a4e0 dynamicTunnelConfig::dynamicTunnelConfig(QJsonObject) len=232
+ok 41 0x51a510 dynamicTunnelConfig::getTunnelInterfaceMetric(void) len=2424
+ok 42 0x51a760 dynamicTunnelConfig::getTunnelRouteMetric(void) len=2412
+ok 43 0x51a9b0 staticTunnelConfig::staticTunnelConfig(QJsonObject) len=229
+ok 44 0x51d550 dynamicTunnel::printWsPeerReply(void) len=7818
+ok 45 0x51f4c0 dynamicTunnelConfig::getTunnelDNSes(void) len=1713
+done2

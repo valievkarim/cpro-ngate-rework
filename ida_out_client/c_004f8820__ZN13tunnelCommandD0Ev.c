@@ -1,0 +1,48 @@
+// EA 0x4f8820 _ZN13tunnelCommandD0Ev
+void __fastcall tunnelCommand::~tunnelCommand(tunnelCommand *this, QMapNodeBase *a2)
+{
+  __int64 v2; // r12
+  _QWORD *v3; // rbx
+  _QWORD *v4; // r13
+  _QWORD *v5; // rbx
+
+  v2 = *((_QWORD *)this + 2);
+  *(_QWORD *)this = off_DD7178;
+  if ( *(_DWORD *)v2 )
+  {
+    if ( *(_DWORD *)v2 == -1 || _InterlockedSub((volatile signed __int32 *)v2, 1u) )
+      goto LABEL_4;
+    v2 = *((_QWORD *)this + 2);
+  }
+  v3 = *(_QWORD **)(v2 + 16);
+  if ( v3 )
+  {
+    QString::~QString(v3 + 3);
+    QVariant::~QVariant((QVariant *)(v3 + 4));
+    v4 = (_QWORD *)v3[1];
+    if ( v4 )
+    {
+      QString::~QString(v4 + 3);
+      QVariant::~QVariant((QVariant *)(v4 + 4));
+      if ( v4[1] )
+        QMapNode<QString,QVariant>::destroySubTree();
+      if ( v4[2] )
+        QMapNode<QString,QVariant>::destroySubTree();
+    }
+    v5 = (_QWORD *)v3[2];
+    if ( v5 )
+    {
+      QString::~QString(v5 + 3);
+      QVariant::~QVariant((QVariant *)(v5 + 4));
+      if ( v5[1] )
+        QMapNode<QString,QVariant>::destroySubTree();
+      if ( v5[2] )
+        QMapNode<QString,QVariant>::destroySubTree();
+    }
+    a2 = *(QMapNodeBase **)(v2 + 16);
+    QMapDataBase::freeTree((QMapDataBase *)v2, a2, 8);
+  }
+  QMapDataBase::freeData((QMapDataBase *)v2, a2);
+LABEL_4:
+  operator delete(this);
+}
