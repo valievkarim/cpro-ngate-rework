@@ -141,3 +141,26 @@ Run: `poc_server.py --host 127.0.0.1 --host-pub 127.0.0.1 --port 8443 --cert ...
 then `poc_client.py --url https://127.0.0.1:8443 --insecure --ping-test --refresh --logout`.
 GOST note: Streebog comes from the `gostcrypto` package (not hand-implemented); the only
 SHA-1 in the tree is the RFC6455 WebSocket handshake accept, which is protocol-mandated.
+
+### 5.1 Real-client E2E (t27, 2026-12-13) — first full success
+
+Stock ARM64 `ngateconsoleclient` 1.0.20 (1-byte GOST-cert-check patch) + real
+`ngatetun` 1.0.20 daemon + `poc_server.py`, all on t27 host (has D-Bus + Qt):
+
+- Daemon: `ngatetun -D` with a valid `console_client.ini` (URL) in the exe dir
+  listens on `/tmp/ngatetuncmdint`; without it, it exits 0 silently.
+- Client: connects to the local socket, sends an **unauthenticated GET probe**
+  to `/ng_login_and_cln_tunnels` first; the gateway must answer
+  `401 + X-NG-Request-Password` (never 404 — fixed in `poc_server.py`),
+  then the client POSTs credentials.
+- Result: `login OK` (Streebog sid), `tun0` up with `10.10.10.2/24`,
+  route `192.168.100.0/24 via 10.10.10.1 dev tun0`,
+  `ping 192.168.100.1` replies with **ttl=64** (proof the packets came from
+  our server, not the LAN), 8+ IP packets through the WS data plane,
+  clean teardown (interface removed).
+
+Environment lessons: the daemon fails silently in bare containers (needs the
+host D-Bus/Qt stack); container `ping` positives with ttl=61/62 were the
+office LAN, not the tunnel — ttl=64 is the discriminator. Test harness:
+`lab/docker/e2_*.sh` (drivers run on t27, payloads mounted into containers
+as files — avoids shell-quoting layers entirely).

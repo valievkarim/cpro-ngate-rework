@@ -220,7 +220,10 @@ async def handle_conn(reader, writer, args, ssl_ctx):
             return
 
         # --- control plane ---
-        if path == "/ng_login_and_cln_tunnels" and method == "POST":
+        if path == "/ng_login_and_cln_tunnels" and method in ("POST", "GET"):
+            # Real gateway answers the client's unauthenticated capability-probe GET
+            # with 401 + X-NG-Request-Password (never 404); empty creds fall through
+            # to the same 401 path as a bad POST.
             print(f"[auth] login attempt from {peer} user={form.get('username', '')!r} "
                   f"cert={'yes' if peer_cert else 'no'} body_keys={sorted(form)}", flush=True)
             # CERT_OOU: mutual-TLS client cert present -> accept
