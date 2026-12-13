@@ -87,6 +87,11 @@ class RawWS:
         while len(b) < n:
             b += self.ss.recv(n - len(b))
         return b
+    def close(self):
+        try:
+            self.ss.close()
+        except Exception:
+            pass
 
 
 # ---------------- real TUN mode (needs root) ----------------
@@ -206,6 +211,8 @@ def main():
                     help="interface name pattern (Linux, e.g. tun9); default kernel pick")
     ap.add_argument("--no-routes", action="store_true",
                     help="with --tun: skip installing subnet routes")
+    ap.add_argument("--ws-connect", default=None, metavar="HOST:PORT",
+                    help="override the WS dial target (default: RemoteURI host:port); use when TLS is terminated by a local redir/proxy")
     a = ap.parse_args()
 
     if a.tun:
@@ -298,6 +305,9 @@ def main():
         uri = tun["RemoteURI"]
         assert uri.startswith("wss://")
         hostport, _, path = uri[6:].partition("/")
+        if a.ws_connect:
+            hostport = a.ws_connect
+            print(f"[ws] dial override -> {hostport}", flush=True)
         host, _, port = hostport.partition(":")
         ws = RawWS(host, int(port or "443"), "/" + path, ck, ctx)
         print("[ws] established (101)", flush=True)
@@ -343,12 +353,19 @@ def main():
                 os.close(fd)
             except Exception:
                 pass
+            try:
+                ws.close()
+            except Exception:
+                pass
             print(f"[tun] {ifname} closed", flush=True)
 
     if a.ping_test and not a.tun:
         uri = tun["RemoteURI"]
         assert uri.startswith("wss://")
         hostport, _, path = uri[6:].partition("/")
+        if a.ws_connect:
+            hostport = a.ws_connect
+            print(f"[ws] dial override -> {hostport}", flush=True)
         host, _, port = hostport.partition(":")
         ws = RawWS(host, int(port or "443"), "/" + path, ck, ctx)
         print("[ws] established (101)", flush=True)

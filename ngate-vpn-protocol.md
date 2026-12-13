@@ -282,3 +282,37 @@ gateway negotiates GOST cipher suites (RFC 9189, TLS 1.2), which Python's
   Repro: `gw-lab-run.sh` → `gw-server-net.sh` → `gw-gost-up.sh` →
   `gw-gost-e2e.sh`. Debug: `gw-ws-probe.py` (101), `journalctl -t
   ng-ip-ws-proxy`, `stunnel-gost-front.log`, `tcpdump -i tun0`.
+
+## 5.5 stunnel lives in a subprocess (t27, 2026-12-13) — proxying, no extra ports
+
+The GOST front (18443, §5.4) stays as lab infra. What changed is who owns
+the client-side GOST endpoint: `lab/docker/poc-stunnel.sh` spawns one
+open-source stunnel child per run (loopback RSA accept on 127.0.0.1:18444
+-> loopback plain on +1 -> GOST-TLS upstream), runs the PoC against it,
+and kills it on exit (trap on EXIT/INT/TERM). No LAN listeners anywhere;
+the tunnel lifetime equals the client run.
+
+- Why proxying, not inetd: stock stunnel 5.x has no pipe-stdio client
+  mode (classic inetd mode needs a socket on stdin and is the server-side
+  pattern); one service does TLS on exactly one side, so the redir is two
+  services in one child (`[lo-in]` server-mode RSA, `[gost-out]`
+  client-mode GOST). Verified against `stunnel -help` + man page.
+- PoC changes: `--ws-connect HOST:PORT` overrides the WS dial target
+  (RemoteURI still supplies path + config); the control plane already
+  follows `--url`, so pointing both at the redir routes everything
+  through it. No Python TLS/engine coupling in this mode (plain default
+  TLS to loopback, `--insecure` as before); verification of the real
+  gateway happens in stunnel (`verifyChain` + lab CA; `checkHost`
+  deliberately off — it does not match IP SANs, chain pinning is the
+  control). The `POC_GOST_*` env path (§5.4) stays as the no-stunnel
+  alternative.
+- Result (`lab/docker/gw-stunnel-e2e.sh`, same gates as §5.3/5.4):
+  login 200, WS 101 via the redir, TUN up, `ping -I tun0` 2/2 ttl=64
+  (interface-bound, so it cannot false-positive via docker0),
+  redir logs `TLSv1.2 ciphersuite: LEGACY-GOST2012-GOST8912-GOST8912`
+  upstream, proxy `rp2/wp2`, backend `logout`, `E2E_PASS` +
+  `CLEAN_EXIT=yes`, TUN gone, child reaped (`client exited rc=0`).
+- Repro: `gw-lab-run.sh` -> `gw-server-net.sh` -> `gw-gost-up.sh` ->
+  `gw-stunnel-e2e.sh`. Mac shape is identical except the engine source
+  (build `gost.so` from the same repo, `OPENSSL_ENGINES` or engines dir)
+  and brew stunnel; no sudo, no listeners.
