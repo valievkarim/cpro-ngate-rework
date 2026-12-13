@@ -14,6 +14,7 @@ docker run -d --rm --privileged --network host --name gwspy \
   -v $L/logs:/caplog:rw \
   -v $L/scripts/gw-lua-overlay/ngate.lua:/opt/ngate/ng-lua/ngate.lua:ro \
   -v $L/scripts/gw-lua-overlay/res_access.lua:/opt/ngate/ng-lua/res_access.lua:ro \
+  -v $L/scripts/gw-lua-overlay/ng_tunnel_logout.lua:/opt/ngate/ng-lua/ng_tunnel_logout.lua:ro \
   -v $L/gw-config/configuration.json:/gwconf/configuration.json:ro \
   -v $L/gw-config/ng-config-data:/etc/opt/ngate/ng-config-data:ro \
   -v $L/scripts/gw-stack-inner.sh:/inner.sh:ro \

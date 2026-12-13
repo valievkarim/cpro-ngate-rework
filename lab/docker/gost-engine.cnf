@@ -1,0 +1,12 @@
+# OpenSSL config: auto-load the open-source GOST engine (t27 lab).
+# Mount dir containing gost.so at /eng (docker) or set dynamic_path directly.
+openssl_conf = openssl_def
+[openssl_def]
+engines = engine_section
+[engine_section]
+gost = gost_section
+[gost_section]
+engine_id = gost
+dynamic_path = /eng/gost.so
+default_algorithms = ALL
+init = 1

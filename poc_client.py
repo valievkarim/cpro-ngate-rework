@@ -208,6 +208,12 @@ def main():
                     help="with --tun: skip installing subnet routes")
     a = ap.parse_args()
 
+    if a.tun:
+        import signal as _sig
+        def _term(_s, _f):
+            raise KeyboardInterrupt
+        _sig.signal(_sig.SIGTERM, _term)
+
     import urllib.request, urllib.parse, http.cookiejar
     cj = http.cookiejar.CookieJar()
     ctx = ssl.create_default_context()
@@ -215,6 +221,16 @@ def main():
         ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
     if a.cert:
         ctx.load_cert_chain(a.cert, a.key)
+    import os as _os
+    _ciphers = _os.environ.get("POC_GOST_CIPHERS")
+    if _ciphers:  # e.g. GOST2012-GOST8912-GOST8912 with gost-engine loaded
+        ctx.set_ciphers(_ciphers)
+        # The ENGINE path implements TLS 1.2 GOST (RFC 9189) only; offering
+        # 1.3 makes the server fail with "no suitable signature algorithm".
+        ctx.maximum_version = ssl.TLSVersion.TLSv1_2
+    _ca = _os.environ.get("POC_GOST_CAFILE")
+    if _ca and not a.insecure:
+        ctx.load_verify_locations(cafile=_ca)
     # do NOT follow redirects automatically: extra-auth 302 must be handled manually
     class NoRedir(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -311,6 +327,11 @@ def main():
             except KeyboardInterrupt:
                 up, down = stats["up"], stats["down"]
                 print("", flush=True)
+                try:
+                    ws.send_frame(0x8, b"")
+                    print("[tun] WS close sent", flush=True)
+                except Exception as e:
+                    print(f"[tun] WS close failed: {e}", flush=True)
             print(f"[tun] forwarded up={up} down={down}", flush=True)
         finally:
             try:

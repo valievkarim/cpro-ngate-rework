@@ -234,3 +234,51 @@ Docker image `ngate-root:1.0-R2-1`, run with `--network host` on t27 as
 - Repro: on t27, backend up (`gw-stack.sh` pattern), `gw-lab-run.sh`,
   `gw-server-net.sh`, then `gw-e2e.sh`. Debug: `gw-ws-probe.py` (expect
   101), `journalctl -t ng-ip-ws-proxy`, `tcpdump -i tun0`.
+
+## 5.4 GOST-TLS transport (t27, 2026-12-13) — open-source stunnel + engine
+
+The VPN protocol above TLS was already GOST-native (§5: Streebog session
+IDs). The remaining gap was the TLS handshake itself: the production
+gateway negotiates GOST cipher suites (RFC 9189, TLS 1.2), which Python's
+`ssl` cannot do alone. Closed loop now, with 100% open source:
+
+- `gost-engine` built from source on t27 (`~/gost-engine`, engine +
+  provider modules). Loopback proven first: engine↔engine TLS 1.2 with
+  `GOST2012-GOST8912-GOST8912`.
+- Minted lab GOST CA + server cert (SAN IP 192.168.2.28) with the engine.
+  CryptoPro's nginx cannot load a GOST file cert (`x509_pubkey_decode:
+  unsupported algorithm`) — its GOST path is `sspi_certificate <serial>`
+  from a CSP container (`privateKeyType: 1`), and this image ships no
+  HDIMAGE reader, `certmgr -install -pfx` fails (`0x45a`), `ng-certool`
+  container import fails (`0x80090017`, no CSP user profiles), and
+  headless keygen has no entropy (`bio_tui` is interactive). So GOST
+  terminates one hop earlier instead of inside nginx.
+- Open-source stunnel 5.74 (Debian package) in server mode on
+  192.168.2.28:18443 terminates real GOST-TLS with the engine and
+  forwards plaintext to a loopback nginx listener (`127.0.0.1:18449`,
+  added by `lab/docker/gw-gost-plain.sh`, idempotent). nginx/Lua,
+  ip-ws-proxy and the backend are unchanged; backend runs with
+  `--front-port 18443` so tunnel URIs point at the GOST front.
+- PoC changes (minimal, default behavior unchanged): `POC_GOST_CIPHERS`
+  env restricts the cipher list, forces TLS ≤ 1.2 (the ENGINE path is
+  TLS-1.2-RFC-9189-only; offering 1.3 fails with `no suitable signature
+  algorithm`), optional `POC_GOST_CAFILE` trust. With `--insecure` the
+  handshake still negotiates GOST (cipher selection is independent of
+  verification).
+- Logout needed its own lab shim (`lab/docker/gw-lua/ng_tunnel_logout.lua`,
+  same pattern as `res_access.lua`): the stock file calls the real
+  `check_cookie` → 403 in this lab. Refresh needs no shim.
+- Exit hygiene (the client must stop correctly): SIGTERM now raises
+  KeyboardInterrupt like Ctrl-C (so `docker stop` unwinds instead of
+  killing mid-pump), a WS close frame is sent on pump exit, routes are
+  torn down, logout runs, and the process exits 0 (`POC CLIENT OK`).
+  Drivers use `timeout --preserve-status` and grant PASS only on
+  ping-ok **plus** `CLI_RC==0` + `logged out` + `POC CLIENT OK`
+  (`CLEAN_EXIT=yes`); `lab/docker/gw-gost-down.sh` stops the front.
+- Result (`lab/docker/gw-gost-e2e.sh`): login 200, WS 101, TUN up,
+  system ping 192.168.100.1 2/2 ttl=64, stunnel logs
+  `TLSv1.2 ciphersuite: LEGACY-GOST2012-GOST8912-GOST8912`, proxy stats
+  `rp2/wp2`, backend `logout`, `E2E_PASS` + `CLEAN_EXIT=yes`, TUN gone.
+  Repro: `gw-lab-run.sh` → `gw-server-net.sh` → `gw-gost-up.sh` →
+  `gw-gost-e2e.sh`. Debug: `gw-ws-probe.py` (101), `journalctl -t
+  ng-ip-ws-proxy`, `stunnel-gost-front.log`, `tcpdump -i tun0`.
