@@ -131,7 +131,10 @@ def open_tun_macos():
     s.connect((ctl_id, 0))
     raw = s.getsockopt(SYSPROTO_CONTROL, UTUN_OPT_IFNAME, 32)
     ifname = raw.split(b"\x00", 1)[0].decode()
-    return s.fileno(), ifname, True
+    # The utun interface dies with its control socket. The socket object
+    # goes out of scope on return, so hand back a dup()ed fd that keeps
+    # the interface alive until we close it.
+    return os.dup(s.fileno()), ifname, True
 
 def teardown_routes_linux(ifname, tun):
     for sub in tun.get("Subnets", []):
