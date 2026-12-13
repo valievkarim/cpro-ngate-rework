@@ -118,7 +118,7 @@ def open_tun_linux(name="tun%d"):
     return fd, ifname, False  # (fd, ifname, macos_af_header)
 
 def open_tun_macos():
-    # UNTESTED (needs sudo on a Mac; prepared for the user to run).
+    # macOS utun path (needs sudo).
     import fcntl
     PF_SYSTEM, SYSPROTO_CONTROL, AF_SYSTEM = 32, 2, 32
     CTLIOCGINFO = 0xC0644E03
@@ -127,8 +127,8 @@ def open_tun_macos():
     ctl = struct.pack("I96s", 0, b"com.apple.net.utun_control")
     ctl = fcntl.ioctl(s.fileno(), CTLIOCGINFO, ctl)
     ctl_id = struct.unpack("I", ctl[:4])[0]
-    sc = struct.pack("BBHII5I", 32, AF_SYSTEM, 2, ctl_id, 0, 0, 0, 0, 0, 0)
-    s.connect(sc)
+    # PF_SYSTEM connect takes an (id, unit) pair; unit 0 lets the kernel pick utunN.
+    s.connect((ctl_id, 0))
     raw = s.getsockopt(SYSPROTO_CONTROL, UTUN_OPT_IFNAME, 32)
     ifname = raw.split(b"\x00", 1)[0].decode()
     return s.fileno(), ifname, True
