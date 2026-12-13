@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgost_core_additional_for_unittests.a CMakeFiles/gost_core_additional_for_unittests.dir/gost_cipher_ctx.c.o
+/usr/bin/ranlib libgost_core_additional_for_unittests.a

@@ -133,3 +133,17 @@ lab material (see `.gitignore`).
   identity, no DNS application, no reconnect, single tunnel, no IPv6,
   must run as root. A correct, minimal, proven base — not a product.
 - macOS utun path is implemented but untested (needs the owner's sudo).
+
+## Addendum (2026-12-13): macOS runs the crypto path end to end
+
+The old `mac_tun_test.sh` (RSA, untested) is superseded by
+`lab/docker/mac-gost-test.sh`. OpenSSL 4 (brew) has no ENGINE API and its
+GOST provider registers no TLS cipher suites, so the Mac uses a small
+self-built stack, all inside this repo: `lab/docker/build-mac-gost.sh`
+compiles open-source stunnel 5.74 + gost-engine against Homebrew
+openssl@3.6 into `thirdparty/mac-gost/` (pinned tarball SHA, committed
+test CA at `lab/pki-test-ca/`). Stage 1 (`ping`, no sudo) is verified
+from this Mac: loopback redir, GOST-TLS 1.2 negotiation, login 200,
+WS 101, ICMP echo-reply through the official gateway, clean logout.
+Stage 2 (`tun`, needs sudo for utun + routes) is prepared and waiting
+on the owner to run it.

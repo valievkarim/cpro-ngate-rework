@@ -1,0 +1,4 @@
+Upstream: https://github.com/gost-engine/engine
+Vendored: git master snapshot, Dec 2026 (includes libprov submodule).
+Local .git removed; this is a read-only vendor copy for reproducible builds.
+Built artifacts: see build/ (gitignored) and prebuilt/ (committed dylibs).

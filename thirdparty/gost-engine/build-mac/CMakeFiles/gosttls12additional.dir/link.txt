@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgosttls12additional.a CMakeFiles/gosttls12additional.dir/gost_tls12_additional_kdftree.c.o CMakeFiles/gosttls12additional.dir/gost_tls12_additional_kexpimp.c.o CMakeFiles/gosttls12additional.dir/gost_tls12_additional_tlstree.c.o
+/usr/bin/ranlib libgosttls12additional.a

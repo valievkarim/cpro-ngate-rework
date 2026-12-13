@@ -1,0 +1,1 @@
+/usr/bin/cc -O2 -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/gost12sum.dir/gost12sum.c.o -o bin/gost12sum  libgosthash2012.a libgost_cpucap.a /opt/homebrew/opt/openssl@3.6/lib/libcrypto.dylib

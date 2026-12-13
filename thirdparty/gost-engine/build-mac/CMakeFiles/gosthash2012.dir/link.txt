@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgosthash2012.a CMakeFiles/gosthash2012.dir/gosthash2012.c.o
+/usr/bin/ranlib libgosthash2012.a

@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgost_cpucap.a CMakeFiles/gost_cpucap.dir/gost_cpucap.c.o
+/usr/bin/ranlib libgost_cpucap.a

@@ -1,0 +1,41 @@
+file(REMOVE_RECURSE
+  "CMakeFiles/lib_gost_prov.dir/gost_cipher_ctx.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_cipher_ctx.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_cryptopro_keybag.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_cryptopro_keybag.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_cryptopro_keybag_asn1.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_cryptopro_keybag_asn1.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_asym_cipher.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_asym_cipher.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_cipher.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_cipher.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_decoder.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_decoder.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_digest.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_digest.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_encoder.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_encoder.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_keyexch.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_keyexch.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_keymgmt.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_keymgmt.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_keymgmt_mac.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_keymgmt_mac.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_mac.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_mac.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_signature.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_signature.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_signature_mac.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_signature_mac.c.o.d"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_tls.c.o"
+  "CMakeFiles/lib_gost_prov.dir/gost_prov_tls.c.o.d"
+  "bin/libgostprov.dylib"
+  "bin/libgostprov.pdb"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang C)
+  include(CMakeFiles/lib_gost_prov.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgost89.a CMakeFiles/gost89.dir/gost89.c.o CMakeFiles/gost89.dir/gost89_hw.c.o
+/usr/bin/ranlib libgost89.a

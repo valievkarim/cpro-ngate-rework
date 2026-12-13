@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/karim/wd/wd-2026-12-12/cpro-ngate/thirdparty/gost-engine/build-mac/cmake_install.cmake",
+		"/Users/karim/wd/wd-2026-12-12/cpro-ngate/thirdparty/gost-engine/build-mac/libprov/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

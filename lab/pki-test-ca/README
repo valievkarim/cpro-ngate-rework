@@ -1,0 +1,3 @@
+Test-only GOST CA for the lab gateway (public certificate only).
+Minted with the open-source gost-engine on t27; the private key never
+leaves the lab host. Trusting this CA means trusting the lab only.

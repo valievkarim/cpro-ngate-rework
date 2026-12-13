@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgost_err.a CMakeFiles/gost_err.dir/e_gost_err.c.o
+/usr/bin/ranlib libgost_err.a

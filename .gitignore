@@ -4,3 +4,8 @@ cprongate/*.log
 poc_server.log
 server.crt
 server.key
+mac-venv/
+thirdparty/dl/stunnel-*/
+thirdparty/mac-gost/share/
+thirdparty/mac-gost/lib/pkgconfig/
+thirdparty/mac-gost/include/

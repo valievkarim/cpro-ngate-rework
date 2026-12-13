@@ -1,0 +1,1 @@
+/usr/bin/cc -O2 -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/sign.dir/benchmark/sign.c.o -o bin/sign  libgost_core.a libgost_core_additional_for_unittests.a libgost_err.a libgosthash.a libgost89.a libgosttls12additional.a libgost_err.a libgosthash2012.a libgost_cpucap.a /opt/homebrew/opt/openssl@3.6/lib/libcrypto.dylib

@@ -1,0 +1,12 @@
+[Unit]
+Description=TLS tunnel for network daemons
+After=syslog.target network-online.target
+
+[Service]
+LimitNOFILE=20480
+ExecStart=/Users/karim/wd/wd-2026-12-12/cpro-ngate/thirdparty/mac-gost/bin/stunnel
+ExecReload=/bin/kill -HUP $MAINPID
+Type=forking
+
+[Install]
+WantedBy=multi-user.target
