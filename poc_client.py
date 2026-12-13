@@ -127,7 +127,7 @@ def open_tun_macos():
     ctl = struct.pack("I96s", 0, b"com.apple.net.utun_control")
     ctl = fcntl.ioctl(s.fileno(), CTLIOCGINFO, ctl)
     ctl_id = struct.unpack("I", ctl[:4])[0]
-    sc = struct.pack("BBHIII5I", 32, AF_SYSTEM, 2, ctl_id, 0, 0, 0, 0, 0, 0)
+    sc = struct.pack("BBHII5I", 32, AF_SYSTEM, 2, ctl_id, 0, 0, 0, 0, 0, 0)
     s.connect(sc)
     raw = s.getsockopt(SYSPROTO_CONTROL, UTUN_OPT_IFNAME, 32)
     ifname = raw.split(b"\x00", 1)[0].decode()
